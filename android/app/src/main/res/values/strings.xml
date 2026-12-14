@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appName">Halkhata</string>
+    <!-- Where the app opens: signup for a new owner, straight into the shop
+         for one already signed in on this phone (the page redirects). -->
+    <string name="launchUrl">https://halkhata.nexvoratechnologies.co.in/start</string>
+    <string name="providerAuthority">in.co.nexvoratechnologies.halkhata.fileprovider</string>
+    <string name="assetStatements" translatable="false">
+        [{ \"relation\": [\"delegate_permission/common.handle_all_urls\"],
+           \"target\": { \"namespace\": \"web\", \"site\": \"https://halkhata.nexvoratechnologies.co.in\" } }]
+    </string>
+</resources>
