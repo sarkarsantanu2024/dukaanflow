@@ -29,7 +29,13 @@ export const OWNER_COOKIE = 'df_owner';
 // counter between customers, and a login screen every morning is the kind of
 // friction that gets a tool abandoned. The blast radius is one shop's item
 // list, and the Super Admin can revoke the PIN at any time.
-export const OWNER_TTL_MS = 1000 * 60 * 60 * 24 * 30; // 30 days
+//
+// A YEAR, not thirty days (2026-12). An owner signs up on their own phone and
+// was promised they would not be asked for the PIN again on it; thirty days
+// meant a PIN screen every month. Revocation does not depend on expiry: the
+// token carries `pinVersion`, so a changed or revoked PIN signs every phone
+// out at once, and that is what protects a lost phone.
+export const OWNER_TTL_MS = 1000 * 60 * 60 * 24 * 365; // 1 year
 
 const SUBJECT = 'admin';
 const OWNER_SUBJECT = 'owner';
@@ -132,7 +138,7 @@ export type OwnerSession = {
 
 /**
  * `pinVersion` is what makes revocation real. The token is self-contained and
- * lives 30 days, so without it, clearing a shop's PIN would leave every phone
+ * lives a year, so without it, clearing a shop's PIN would leave every phone
  * already holding a session signed in for a month. Node-side callers compare
  * it against the shop's current `ownerPinSetAt`; reissuing or revoking the PIN
  * moves that value and every older token stops authorising anything.

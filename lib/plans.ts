@@ -283,6 +283,16 @@ export const TRIAL_DAYS = 14;
 export const TRIAL_PLAN: Plan = STANDARD_PLAN;
 
 /**
+ * Free days for a shop its owner opened by themselves at /start: three months.
+ *
+ * Longer than the console's fourteen because nobody is there to show this
+ * owner round. Three months is long enough for orders arriving on the phone to
+ * become a habit before the first ₹100 is asked for; the activation code
+ * (`lib/activation-code.ts`) takes over after that.
+ */
+export const SIGNUP_TRIAL_DAYS = 90;
+
+/**
  * Days after a period ends before item editing stops. A shop whose payment is
  * a few days late should not lose the ability to fix a price.
  */
