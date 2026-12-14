@@ -811,6 +811,46 @@ export const shopImagesSchema = z.object({
 });
 
 /* ------------------------------------------------------------------ */
+/* An owner starting their own shop, and coming back to it by phone   */
+/* ------------------------------------------------------------------ */
+
+/** A PIN a stranger would try first. Refused at signup, never at sign-in. */
+const OBVIOUS_PINS = new Set(['123456', '654321', '000000', '111111', '121212', '123123', '112233']);
+
+const newPinSchema = z
+  .string()
+  .trim()
+  .transform((value) => toAsciiDigits(value).replace(/[\s-]/g, ''))
+  .pipe(
+    z
+      .string()
+      .regex(/^\d{6}$/, 'Enter a 6-digit PIN')
+      // Six of one digit, or a run like 123456, is the first thing anybody
+      // holding the phone would try.
+      .refine((pin) => !OBVIOUS_PINS.has(pin) && !/^(\d)\1{5}$/.test(pin), 'easy'),
+  );
+
+/**
+ * The whole of signing up: who, which number, a PIN. Everything else is
+ * optional and can be filled in later from the Menu or by the Super Admin.
+ * The shop's name falls back to the owner's own name, which is what most
+ * small shops are called anyway.
+ */
+export const ownerSignupSchema = z.object({
+  ownerName: z.string().trim().min(2, 'name').max(60),
+  phone: phoneSchema,
+  pin: newPinSchema,
+  shopName: z.string().trim().max(80).default(''),
+  ownerImageData: imageDataSchema.default(''),
+  locale: z.enum(['en', 'bn', 'hi']).default('bn'),
+});
+export type OwnerSignupInput = z.input<typeof ownerSignupSchema>;
+
+/** Coming back on a new phone: the number they signed up with, and the PIN. */
+export const ownerPhoneLoginSchema = ownerLoginSchema.extend({ phone: phoneSchema });
+
+
+/* ------------------------------------------------------------------ */
 /* Paying the operator                                                 */
 /* ------------------------------------------------------------------ */
 
