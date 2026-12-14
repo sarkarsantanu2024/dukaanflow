@@ -72,7 +72,6 @@ export default async function OwnerHome({ params }: PageProps) {
       plan={plan}
       settings={settings}
       ownerClosed={shop.ownerClosed}
-      showSettings
     >
       <TodayScreen
         slug={shop.slug}

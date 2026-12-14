@@ -217,13 +217,16 @@ export function TodayScreen({
           float is set — moved off the khata screen's "হিসাব" tab, which no
           longer exists. Its own today/month switch lives inside it; the opening
           cash it used to ask for is the row at the top of this screen now. */}
-      {/* Until the app is on the home screen. Gone once it is. */}
-      <OwnerInstallCard slug={slug} locale={locale} />
-
       <TakingsPanel slug={slug} today={today} month={month} lastMonth={lastMonth} drawer={drawer} locale={locale} />
 
       {/* The shop's own QR: download the poster, or send the shop to a number. */}
       <ShopQrCard slug={slug} shop={shop} locale={locale} />
+
+      {/* Until the app is on the home screen. Gone once it is. LAST, not
+          between the day's work and the day's money (2026-12): it is a
+          one-time job, and the screen reads top to bottom as today's cash,
+          what needs you, what came in, and how customers find the shop. */}
+      <OwnerInstallCard slug={slug} locale={locale} />
 
       {/* THE SUPPLIER'S ORDER LIST, over the home screen (2026-10-01, by
           request) rather than at the foot of the Items tab. */}

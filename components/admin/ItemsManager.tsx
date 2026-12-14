@@ -1612,7 +1612,12 @@ export function ItemsManager({
               box that already said "/ kg" — the same fact twice, the second
               time looking like another price field. The rate IS the control
               now; see `PriceRateField`. */}
-          <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            {/* A visible word over the price too (2026-12), matching the stock
+                box beside it. Two boxes on a row with a label on only one
+                left owners guessing what the other was. Owner's phone only,
+                the same as the stock label, so both rows line up. */}
+            {!wide && <span className="px-0.5 text-xs font-medium text-slate-500">{t.price}</span>}
             <PriceRateField
               price={{
                 value: priceDrafts[item.id] ?? paiseToInput(item.pricePaise),

@@ -21,6 +21,20 @@ type OwnerDictionary = {
   viewShop: string;
   signOut: string;
   language: string;
+  /** The plain-words shell: home tab, the Menu button and what it holds. */
+  tabHome: string;
+  menuOpen: string;
+  appMenuTitle: string;
+  menuShopGroup: string;
+  menuAppGroup: string;
+  menuHelp: string;
+  menuHelpHint: string;
+  menuSignOutConfirm: string;
+  menuSignOutYes: string;
+  menuSignOutNo: string;
+  /** One word for the header switch: what is true now. */
+  shutterWordOpen: string;
+  shutterWordClosed: string;
 
   voiceTitle: string;
   voiceIdle: string;
@@ -745,6 +759,18 @@ export const OWNER_DICTIONARIES: Record<Locale, OwnerDictionary> = {
     viewShop: 'View my shop',
     signOut: 'Sign out',
     language: 'Language',
+    tabHome: 'Home',
+    menuOpen: 'Menu',
+    appMenuTitle: 'Menu',
+    menuShopGroup: 'My shop',
+    menuAppGroup: 'App',
+    menuHelp: 'Call for help',
+    menuHelpHint: 'Talk to us if anything is not working',
+    menuSignOutConfirm: 'Sign out of this phone? You will need your PIN to come back in.',
+    menuSignOutYes: 'Yes, sign out',
+    menuSignOutNo: 'No, stay',
+    shutterWordOpen: 'Open',
+    shutterWordClosed: 'Closed',
 
     voiceTitle: 'Manage items by voice',
     voiceIdle: 'Tap the mic, then say one instruction per sentence.',
@@ -1338,6 +1364,18 @@ export const OWNER_DICTIONARIES: Record<Locale, OwnerDictionary> = {
     viewShop: 'আমার দোকান দেখুন',
     signOut: 'সাইন আউট',
     language: 'ভাষা',
+    tabHome: 'হোম',
+    menuOpen: 'মেনু',
+    appMenuTitle: 'মেনু',
+    menuShopGroup: 'আমার দোকান',
+    menuAppGroup: 'অ্যাপ',
+    menuHelp: 'সাহায্যের জন্য ফোন করুন',
+    menuHelpHint: 'কিছু কাজ না করলে আমাদের বলুন',
+    menuSignOutConfirm: 'এই ফোন থেকে সাইন আউট করবেন? আবার ঢুকতে PIN লাগবে।',
+    menuSignOutYes: 'হ্যাঁ, সাইন আউট',
+    menuSignOutNo: 'না, থাকুক',
+    shutterWordOpen: 'খোলা',
+    shutterWordClosed: 'বন্ধ',
 
     voiceTitle: 'কথা বলে জিনিস সামলান',
     voiceIdle: 'মাইকে চাপ দিন, তারপর এক বাক্যে একটি নির্দেশ বলুন।',
@@ -1915,6 +1953,18 @@ export const OWNER_DICTIONARIES: Record<Locale, OwnerDictionary> = {
     viewShop: 'मेरी दुकान देखें',
     signOut: 'साइन आउट',
     language: 'भाषा',
+    tabHome: 'होम',
+    menuOpen: 'मेन्यू',
+    appMenuTitle: 'मेन्यू',
+    menuShopGroup: 'मेरी दुकान',
+    menuAppGroup: 'ऐप',
+    menuHelp: 'मदद के लिए फ़ोन करें',
+    menuHelpHint: 'कुछ काम न करे तो हमें बताइए',
+    menuSignOutConfirm: 'इस फ़ोन से साइन आउट करें? वापस आने के लिए PIN लगेगा।',
+    menuSignOutYes: 'हाँ, साइन आउट',
+    menuSignOutNo: 'नहीं, रहने दें',
+    shutterWordOpen: 'खुली',
+    shutterWordClosed: 'बंद',
 
     voiceTitle: 'बोलकर सामान संभालें',
     voiceIdle: 'माइक दबाइए, फिर एक बार में एक बात बोलिए।',
