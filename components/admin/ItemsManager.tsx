@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import clsx from 'clsx';
 import { toAsciiDigits } from '@/lib/digits';
@@ -299,6 +299,7 @@ export function ItemsManager({
   suggestions = true,
   tools,
   catalogueEntry,
+  startAdding = false,
 }: {
   slug: string;
   items: AdminItem[];
@@ -328,6 +329,12 @@ export function ItemsManager({
    */
   catalogueEntry?: { label: string; count: number; open: () => void };
   /**
+   * Open the add sheet straight away. The Sell screen's "Add item" button
+   * lands here with `?add=1`, so the owner arrives at the form, not at a list
+   * they have to find the + on.
+   */
+  startAdding?: boolean;
+  /**
    * Offer the ready-made items a shelf is missing ("also sold")? Off in the
    * owner's app: the ready-made list is the super admin's setup tool (see the
    * starter route). The catalogue still fills units and categories as typed.
@@ -350,7 +357,15 @@ export function ItemsManager({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   /** Which drawer is open, by tool id. `form` is this component's own. */
-  const [drawer, setDrawer] = useState<string | null>(null);
+  const [drawer, setDrawer] = useState<string | null>(startAdding ? 'add' : null);
+  // Take `?add=1` off the address once it has done its job, so a reload or
+  // the back button does not open the sheet a second time.
+  useEffect(() => {
+    if (!startAdding) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('add');
+    window.history.replaceState(window.history.state, '', url);
+  }, [startAdding]);
   const [scanning, setScanning] = useState(false);
   /** Filled by the hidden file input, called by the floating camera button. */
   const openPhoto = useRef<(() => void) | null>(null);
@@ -1370,12 +1385,15 @@ export function ItemsManager({
   );
 
   /**
-   * Save lives in the drawer header, not under the form. Below the fields it
-   * was reached by scrolling past them; in the header it is in the same place
-   * every time, and `form` ties it to the form it submits from outside.
+   * SAVE IS A FULL-WIDTH BAR PINNED TO THE BOTTOM OF THE SHEET (2026-12, by
+   * request). It sat as a small button in the header, which is the far end of
+   * the screen from the thumb and easy to miss beside the close cross. The
+   * drawer's footer stays put while the rows scroll, so Save is always in
+   * the same place and always in reach. `form` ties it to the form it submits
+   * from outside.
    */
   const saveAction = (
-    <Button type="submit" form="add-item-form" size="sm" loading={adding}>
+    <Button type="submit" form="add-item-form" size="lg" fullWidth loading={adding}>
       {t.saveItem}
     </Button>
   );
@@ -2036,7 +2054,7 @@ export function ItemsManager({
     <Drawer
       open={drawer === 'add'}
       title={t.addItem}
-      action={saveAction}
+      footer={saveAction}
       onClose={() => setDrawer(null)}
     >
       <div className="space-y-4">

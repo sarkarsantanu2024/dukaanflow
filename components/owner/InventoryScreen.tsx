@@ -32,6 +32,7 @@ export function InventoryScreen({
   shopType,
   allCatalogue,
   isAdmin = false,
+  startAdding = false,
 }: {
   slug: string;
   /** Printed at the top of the supplier's list and its PDF. */
@@ -53,9 +54,11 @@ export function InventoryScreen({
    * adding it is part of the paid shop setup (2026-09-28).
    */
   isAdmin?: boolean;
+  /** Arrived from the Sell screen's "Add item": open the add sheet at once. */
+  startAdding?: boolean;
 }) {
   const t = ownerDict(locale);
-  const [welcome, setWelcome] = useState(showWelcome);
+  const [welcome, setWelcome] = useState(showWelcome && !startAdding);
   // The common-items catalogue opens in a drawer, and it starts closed.
   const [picker, setPicker] = useState(false);
 
@@ -118,6 +121,7 @@ export function InventoryScreen({
         shopType={shopType}
         catalogue={catalogue}
         suggestions={isAdmin}
+        startAdding={startAdding}
         catalogueEntry={
           isAdmin
             ? { label: t.starterTitle, count: unlisted.length, open: () => setPicker(true) }

@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 type PageProps = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ welcome?: string }>;
+  searchParams: Promise<{ welcome?: string; add?: string }>;
 };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function InventoryPage({ params, searchParams }: PageProps) {
   const { slug } = await params;
-  const { welcome } = await searchParams;
+  const { welcome, add } = await searchParams;
   const { shop, plan, settings, roadblock, locale, isAdmin } = await loadOwnerShop(slug);
 
   const items = await prisma.item.findMany({
@@ -67,6 +67,7 @@ export default async function InventoryPage({ params, searchParams }: PageProps)
         itemLimit={plan.itemLimit}
         unlimited={plan.unlimited}
         isAdmin={isAdmin}
+        startAdding={add === '1'}
       />
     </OwnerShell>
   );

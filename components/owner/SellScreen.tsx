@@ -20,7 +20,8 @@
  */
 
 import { toAsciiDigits } from '@/lib/digits';
-import { SearchIcon } from '@/components/ui/Icon';
+import Link from 'next/link';
+import { PlusIcon, SearchIcon } from '@/components/ui/Icon';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ItemCard, itemName, sellsAnyAmount } from '@/components/customer/ItemCard';
 import { VoiceOrder } from '@/components/customer/VoiceOrder';
@@ -555,9 +556,19 @@ export function SellScreen({
       )}
 
       {sellable.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-slate-300 bg-card p-4 text-center text-sm text-slate-500">
-          {t.sellMissingItem}
-        </p>
+        // AN EMPTY TILL OFFERS THE WAY TO FILL IT (2026-12, by request). It
+        // used to be a sentence telling the owner to go to another tab; now
+        // the button takes them there with the add sheet already open.
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-card p-5 text-center">
+          <p className="text-sm text-slate-500">{t.sellMissingItem}</p>
+          <Link
+            href={`/owner/${slug}/inventory?add=1`}
+            className="mt-3 inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 text-base font-semibold text-white shadow-sm transition hover:bg-brand-700 active:scale-[0.99]"
+          >
+            <PlusIcon className="h-5 w-5" />
+            {t.addItem}
+          </Link>
+        </div>
       ) : (
         <>
           {/* FILTERS LIVE WITH THE LIST; ACTIONS FLOAT — the shop page's rule,
@@ -727,6 +738,17 @@ export function SellScreen({
               ))}
             </ul>
           )}
+
+          {/* Something a customer asked for that is not on the list yet: one
+              tap to the add sheet, at the foot of the list where an owner who
+              has scrolled looking for it ends up. */}
+          <Link
+            href={`/owner/${slug}/inventory?add=1`}
+            className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            <PlusIcon className="h-5 w-5 text-slate-500" />
+            {t.addItem}
+          </Link>
         </>
       )}
 
