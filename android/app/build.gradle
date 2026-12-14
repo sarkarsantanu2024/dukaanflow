@@ -1,0 +1,76 @@
+/*
+ * Halkhata for Android: a Trusted Web Activity (TWA).
+ *
+ * The app is the website, opened full screen by Chrome with no address bar.
+ * Every change deployed to the website shows up in the app at once; a new
+ * Play Store upload is only needed to change what is in THIS folder (the
+ * name, the icon, the colours, the start address, the version).
+ *
+ * The site proves the app is its own through
+ * https://halkhata.nexvoratechnologies.co.in/.well-known/assetlinks.json,
+ * which must list the SHA-256 of every key that signs the app. Without a
+ * match Chrome still opens the app, but with an address bar across the top.
+ *
+ * SIGNING: the upload key lives OUTSIDE the repository, in
+ * G:/1.AI-project/halkhata-android-signing/ (keystore + keystore.properties).
+ * Never commit it. Point HALKHATA_KEYSTORE_PROPERTIES elsewhere to use
+ * another copy.
+ */
+plugins {
+    id 'com.android.application'
+}
+
+def keystorePropsFile = file(System.getenv('HALKHATA_KEYSTORE_PROPERTIES')
+        ?: 'G:/1.AI-project/halkhata-android-signing/keystore.properties')
+def keystoreProps = new Properties()
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+
+// The site this app is. Change it here and in res/values/strings.xml together.
+def twaHost = 'halkhata.nexvoratechnologies.co.in'
+
+android {
+    namespace 'in.co.nexvoratechnologies.halkhata'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'in.co.nexvoratechnologies.halkhata'
+        minSdk 23
+        targetSdk 36
+        // Raise versionCode by one for EVERY Play Store upload.
+        versionCode 1
+        versionName '1.0.0'
+        manifestPlaceholders = [hostName: twaHost]
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePropsFile.exists()) {
+                storeFile file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig keystorePropsFile.exists() ? signingConfigs.release : null
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // Google's own TWA launcher: opens the site in Chrome full screen, falls
+    // back to a WebView on phones without a TWA-capable browser, and passes
+    // the site's notifications through under the app's name.
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}

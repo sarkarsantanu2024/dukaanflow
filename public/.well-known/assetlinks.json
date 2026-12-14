@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "in.co.nexvoratechnologies.halkhata",
+      "sha256_cert_fingerprints": [
+        "7F:75:44:80:BA:0B:44:E1:DE:4E:84:22:6C:08:89:85:EF:82:DA:04:E6:54:A9:C0:56:BE:18:5A:B4:0A:E0:7B"
+      ]
+    }
+  }
+]

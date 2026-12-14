@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The owner app's header is white, so the phone's status bar is too. -->
+    <color name="statusBar">#FFFFFF</color>
+    <!-- The owner app's tab bar is black. -->
+    <color name="navigationBar">#000000</color>
+    <color name="splashBackground">#F0F0EE</color>
+    <!-- Behind the adaptive launcher icon; the maskable logo's own ground. -->
+    <color name="iconBackground">#FFFFFF</color>
+</resources>
