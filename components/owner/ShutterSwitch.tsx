@@ -89,22 +89,22 @@ export function ShutterSwitch({
       disabled={busy}
       onClick={toggle}
       title={open ? t.shutterCloseAction : t.shutterOpenAction}
-      // No words beside the switch (removed 2026-10-01, by request): the colour
-      // carries the state, and this is its name for a screen reader.
       aria-label={open ? t.shutterOpen : t.shutterClosed}
       className={clsx(
-        'inline-flex h-10 shrink-0 items-center gap-2 rounded-lg px-2 transition disabled:opacity-60',
+        'inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full pl-1.5 pr-2.5 text-sm font-semibold ring-1 transition disabled:opacity-60',
         // Amber, loudly, while the shop is shut. An owner who closed for the
         // afternoon and forgot is the failure this exists to prevent, and it
         // has to be readable from across a counter without being looked for.
-        open ? 'hover:bg-white/10' : 'bg-amber-400/25 ring-1 ring-amber-300/50',
+        open
+          ? 'bg-brand-50 text-brand-800 ring-brand-200'
+          : 'bg-amber-100 text-amber-800 ring-amber-300',
       )}
     >
       <span
         aria-hidden
         className={clsx(
           'relative h-5 w-9 shrink-0 rounded-full transition',
-          open ? 'bg-brand-400' : 'bg-white/35',
+          open ? 'bg-brand-500' : 'bg-slate-300',
         )}
       >
         <span
@@ -114,6 +114,11 @@ export function ShutterSwitch({
           )}
         />
       </span>
+      {/* THE WORD IS BACK (2026-12). It came off on 2026-10-01 to save width
+          on a crowded header, and owners could not tell what the switch was.
+          The header has room again now that the rarely-used controls live in
+          the Menu. It says what is TRUE NOW, not what a tap will do. */}
+      <span aria-hidden>{open ? t.shutterWordOpen : t.shutterWordClosed}</span>
     </button>
   );
 }

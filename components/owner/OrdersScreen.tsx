@@ -1341,7 +1341,10 @@ export function OrdersScreen({
           a single row, and the send button appears once an order is ticked.
           It is there for a single order too: the owner sends one order to the
           helper as often as several (the user's correction, same day). */}
-      {view === 'live' && pending.length > 0 && (
+      {/* ONLY WITH TWO OR MORE WAITING (2026-12). With one order, its own
+          "to helper" tile sends the same message, so this bar and a tick box
+          on the card were two more controls doing nothing new. */}
+      {view === 'live' && pending.length > 1 && (
         <section className="rounded-2xl border border-violet-200 bg-violet-50 px-3 py-2">
           <div className="flex items-center gap-2">
             <TruckIcon className="h-4 w-4 shrink-0 text-violet-700" />
@@ -1458,7 +1461,7 @@ export function OrdersScreen({
               )}
             >
               <div className="flex flex-wrap items-start gap-2">
-                {WORKABLE.includes(order.status) && (
+                {WORKABLE.includes(order.status) && pending.length > 1 && (
                   // The label is the tap target: a 20px box on its own is too
                   // small to hit reliably with a thumb on a moving counter.
                   <label className="-m-2.5 flex shrink-0 cursor-pointer p-2.5">
@@ -1811,10 +1814,24 @@ export function OrdersScreen({
                   revising !== order.id &&
                   WORKABLE.includes(order.status) && (
                     <>
-                      {/* Equal tiles, icon over word. Two columns on a narrow
-                          phone and four where there is room — never a wrap that
-                          moves a button somewhere new. */}
-                      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                      {/* ONE BIG "DONE" FIRST (2026-12). Owners said the app
+                          was too technical, and a card with four equal tiles
+                          did not say which one is the normal next step. Done
+                          is what happens to almost every order, so it is the
+                          one wide green button an owner can hit without
+                          reading. The other actions sit in a smaller row
+                          under it, always in the same order. */}
+                      <button
+                        type="button"
+                        onClick={() => setSettling(order.id)}
+                        disabled={busyId === order.id}
+                        className="mt-3 flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand-600 text-base font-semibold text-white shadow-raised transition hover:bg-brand-700 active:scale-[0.99] disabled:opacity-50"
+                      >
+                        <CheckIcon className="h-6 w-6" />
+                        {t.markCompleted}
+                      </button>
+
+                      <div className="mt-2 grid grid-cols-3 gap-2">
                         {/* THE OWNER WHO IS ALSO THE PACKER: the order's list
                             with a tick per line, in a pop-up over this screen.
                             Only on big orders — see `PACK_FROM`. */}
@@ -1861,14 +1878,6 @@ export function OrdersScreen({
                             tone="amber"
                           />
                         )}
-
-                        <Tile
-                          onClick={() => setSettling(order.id)}
-                          disabled={busyId === order.id}
-                          icon={CheckIcon}
-                          label={t.markCompleted}
-                          tone="green"
-                        />
                       </div>
 
                       {/* Under a rule and in words, because it is the one act on

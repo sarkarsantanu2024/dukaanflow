@@ -23,10 +23,11 @@ import { OpenInChromeNotice } from './OpenInChromeNotice';
 import { SubscriptionRoadblock, type RoadblockState } from './SubscriptionRoadblock';
 import { OfflineBanner } from '@/components/ui/OfflineBanner';
 import { SimpleModeProvider } from './SimpleMode';
-import { MoreDrawer, type OwnerSettings } from './MoreDrawer';
+import { type OwnerSettings } from './MoreDrawer';
+import { OwnerMenu } from './OwnerMenu';
 import { NewOrderBar } from './NewOrderBar';
 
-export type OwnerTab = 'sell' | 'inventory' | 'khata' | 'orders';
+export type OwnerTab = 'home' | 'sell' | 'inventory' | 'khata' | 'orders';
 
 function TabIcon({ tab }: { tab: OwnerTab }) {
   const common = {
@@ -37,6 +38,15 @@ function TabIcon({ tab }: { tab: OwnerTab }) {
     strokeLinejoin: 'round' as const,
   };
 
+  if (tab === 'home') {
+    return (
+      <svg viewBox="0 0 24 24" className="h-6 w-6" {...common} aria-hidden>
+        <path d="M3 11l9-7 9 7" />
+        <path d="M5 10v10h14V10" />
+        <path d="M10 20v-6h4v6" />
+      </svg>
+    );
+  }
   if (tab === 'sell') {
     return (
       <svg viewBox="0 0 24 24" className="h-6 w-6" {...common} aria-hidden>
@@ -81,7 +91,6 @@ export function OwnerShell({
   settings,
   roadblock,
   ownerClosed,
-  showSettings = false,
   children,
 }: {
   slug: string;
@@ -100,25 +109,12 @@ export function OwnerShell({
   /** The shopkeeper's own shutter, for the switch in the header. */
   ownerClosed: boolean;
   /**
-   * The once-a-shop settings, shown behind one folded line at the foot of every
-   * screen — see `MoreDrawer`. They used to be four cards stacked on the Items
-   * tab, which is a tab about items.
+   * The once-a-shop settings, shown inside the Menu on every screen. See
+   * `OwnerMenu`.
    */
   settings: OwnerSettings;
   /** Set when the subscription has lapsed; null while the owner may work. */
   roadblock?: RoadblockState | null;
-  /**
-   * Whether to show the settings block — "More settings", the plan, the
-   * customer notice and the simple/full switch — at the foot of the screen.
-   *
-   * ONLY THE HOME SCREEN. These are things a shop sets once and rarely touches,
-   * and repeating them under the till, the item list, the khata and the orders
-   * made every one of those screens end in the same block of admin an owner had
-   * to scroll past to reach what they came for. They live on the home screen —
-   * one tap away from anywhere by the house icon — and everywhere else is left
-   * to the one job that screen is for.
-   */
-  showSettings?: boolean;
   children: React.ReactNode;
 }) {
   const t = ownerDict(locale);
@@ -128,24 +124,23 @@ export function OwnerShell({
   useAutoPush({ endpoint: `/api/owner/${slug}/push`, scope: `/owner/${slug}/` });
   /** Same test `OwnerHeader` uses, so the padding and the badge agree. */
   const atHome = pathname === `/owner/${slug}` || pathname === `/owner/${slug}/`;
-  /**
-   * The once-a-shop settings tray, opened by the gear beside the shop's name.
-   *
-   * The state is here rather than in `MoreDrawer` because the thing that opens
-   * it is in the header and the thing that draws it is in `main` — two
-   * components either side of this one.
-   */
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  /** The Menu sheet, opened from the header on every screen. See `OwnerMenu`. */
+  const [menuOpen, setMenuOpen] = useState(false);
   // The owner's app speaks the shop's language; the document should say so.
   useHtmlLang(locale);
 
-  // Items first: a shop is listed before it is sold from, and an owner opening
-  // the app on day one should land beside the thing they still have to do.
+  // HOME FIRST, THEN BY HOW OFTEN IT IS NEEDED (2026-12). Home used to be
+  // reachable only by the logo or a small house icon in the header, which an
+  // owner who does not read icons never found. Every phone app keeps Home at
+  // the bottom left, so this one does too. Orders come next because new
+  // orders are the reason the app exists; Items, the thing set up once and
+  // touched now and then, sits towards the end.
   const tabs: { id: OwnerTab; href: string; label: string }[] = [
-    { id: 'inventory', href: `/owner/${slug}/inventory`, label: t.tabInventory },
-    { id: 'sell', href: `/owner/${slug}/sell`, label: t.tabSell },
-    { id: 'khata', href: `/owner/${slug}/khata`, label: t.tabKhata },
+    { id: 'home', href: `/owner/${slug}`, label: t.tabHome },
     { id: 'orders', href: `/owner/${slug}/orders`, label: t.tabOrders },
+    { id: 'sell', href: `/owner/${slug}/sell`, label: t.tabSell },
+    { id: 'inventory', href: `/owner/${slug}/inventory`, label: t.tabInventory },
+    { id: 'khata', href: `/owner/${slug}/khata`, label: t.tabKhata },
   ];
 
   return (
@@ -157,20 +152,15 @@ export function OwnerShell({
         shopName={shopName}
         ownerClosed={ownerClosed}
         ownerImageData={ownerImageData}
-        onOpenSettings={showSettings ? () => setSettingsOpen((was) => !was) : undefined}
-        settingsOpen={settingsOpen}
-        onCloseSettings={() => setSettingsOpen(false)}
-        settingsPanel={
-          showSettings ? (
-            <MoreDrawer
-              slug={slug}
-              locale={locale}
-              settings={settings}
-              open={settingsOpen}
-              onClose={() => setSettingsOpen(false)}
-            />
-          ) : null
-        }
+        atHome={atHome}
+        onOpenMenu={() => setMenuOpen(true)}
+      />
+      <OwnerMenu
+        slug={slug}
+        locale={locale}
+        settings={settings}
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
       />
 
       {/* `pt-12`, not `py-4`. The clock badge hangs off the bottom of the
@@ -198,14 +188,8 @@ export function OwnerShell({
         <PlanBanner slug={slug} locale={locale} plan={plan} />
         {children}
 
-        {/* Everything a shop sets once — the notice, the delivery terms, the
-            way to pay, and the simple/full switch — behind one closed line, and
-            ONLY on the home screen. See `showSettings`: repeating this block at
-            the foot of every screen made each one end in admin the owner had to
-            scroll past. */}
-        {/* The settings are NOT here any more. They drop out of the gear in
-            the header — see `settingsPanel` below — rather than sitting at the
-            foot of the page an owner has just scrolled. */}
+        {/* The once-a-shop settings are in the Menu (`OwnerMenu`), reachable
+            from every screen, not at the foot of any page. */}
       </main>
 
       {/* THE TAB BAR IS DARK, and it carries the same `gloss` as the rest of
@@ -229,7 +213,8 @@ export function OwnerShell({
       >
         <div className="mx-auto flex max-w-3xl px-1">
           {tabs.map((tab) => {
-            const active = pathname.startsWith(tab.href);
+            // Home is the bare shop path, which every other tab's path starts with.
+            const active = tab.id === 'home' ? atHome : pathname.startsWith(tab.href);
             return (
               <Link
                 key={tab.id}
