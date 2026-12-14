@@ -158,6 +158,8 @@ export function OwnerShell({
       <OwnerMenu
         slug={slug}
         locale={locale}
+        shopName={shopName}
+        ownerImageData={ownerImageData}
         settings={settings}
         open={menuOpen}
         onClose={() => setMenuOpen(false)}

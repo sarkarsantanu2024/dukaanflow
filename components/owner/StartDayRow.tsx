@@ -160,8 +160,8 @@ export function StartDayRow({
             aria-invalid={missing}
             aria-label={t.drawerStartTitle}
             className={clsx(
-              'h-11 w-full rounded-xl border bg-sunk pl-6 pr-2 text-sm font-medium tabular-nums',
-              missing ? 'border-red-400 ring-2 ring-red-200' : 'border-brand-200',
+              'h-11 w-full rounded-xl border bg-white pl-6 pr-2 text-sm font-medium tabular-nums',
+              missing ? 'border-red-400 ring-2 ring-red-200' : 'border-slate-300',
             )}
           />
         </label>
@@ -169,7 +169,7 @@ export function StartDayRow({
           type="button"
           onClick={() => void startSelling()}
           aria-busy={busy}
-          className="btn-ring flex h-11 items-center justify-center gap-2 rounded-full text-sm font-medium text-white shadow-raised transition hover:brightness-110 active:scale-[0.99] disabled:opacity-60 [--ring-fill:theme(colors.brand.600)]"
+          className="flex h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 active:scale-[0.99] disabled:opacity-60"
         >
           <CartIcon className="h-5 w-5" />
           {gate ? t.cashGateStart : t.todaySellNow}

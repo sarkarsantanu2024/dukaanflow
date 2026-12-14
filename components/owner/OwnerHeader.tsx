@@ -95,19 +95,17 @@ export function OwnerHeader({
 
           <OwnerBell slug={slug} locale={locale} />
 
-          {/* The word under the icon is the point. Three lines alone mean
-              "menu" to people who use apps all day, and nothing to everyone
-              else. */}
+          {/* Icon only (the word under it came off, 2026-12, by request). The
+              name is still there for screen readers. */}
           <button
             type="button"
             onClick={onOpenMenu}
             aria-haspopup="dialog"
-            className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl text-slate-700 transition hover:bg-slate-100 active:scale-95"
+            aria-label={t.menuOpen}
+            title={t.menuOpen}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-slate-700 transition hover:bg-slate-100 active:scale-95"
           >
-            <MenuIcon className="h-5 w-5" />
-            <span className="mt-0.5 text-[11px] font-semibold leading-none">
-              {t.menuOpen}
-            </span>
+            <MenuIcon className="h-6 w-6" />
           </button>
         </div>
       </div>
