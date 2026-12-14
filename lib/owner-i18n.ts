@@ -60,6 +60,8 @@ type OwnerDictionary = {
   startLoginWrong: string;
   startForgotPin: string;
   startBusy: string;
+  startShopType: string;
+  startShopTypeRequired: string;
 
   voiceTitle: string;
   voiceIdle: string;
@@ -820,6 +822,8 @@ export const OWNER_DICTIONARIES: Record<Locale, OwnerDictionary> = {
     startLoginWrong: "Wrong phone number or PIN",
     startForgotPin: "Forgot your PIN? Call us and we will set a new one.",
     startBusy: "Too many tries. Please wait a few minutes.",
+    startShopType: "What kind of shop is it?",
+    startShopTypeRequired: "Please choose your kind of shop",
 
     voiceTitle: 'Manage items by voice',
     voiceIdle: 'Tap the mic, then say one instruction per sentence.',
@@ -1449,6 +1453,8 @@ export const OWNER_DICTIONARIES: Record<Locale, OwnerDictionary> = {
     startLoginWrong: "ফোন নম্বর বা PIN ভুল",
     startForgotPin: "PIN ভুলে গেছেন? আমাদের ফোন করুন, নতুন PIN দিয়ে দেব।",
     startBusy: "অনেকবার চেষ্টা হয়েছে। কয়েক মিনিট পরে আবার চেষ্টা করুন।",
+    startShopType: "কী ধরনের দোকান?",
+    startShopTypeRequired: "দোকানের ধরন বেছে নিন",
 
     voiceTitle: 'কথা বলে জিনিস সামলান',
     voiceIdle: 'মাইকে চাপ দিন, তারপর এক বাক্যে একটি নির্দেশ বলুন।',
@@ -2062,6 +2068,8 @@ export const OWNER_DICTIONARIES: Record<Locale, OwnerDictionary> = {
     startLoginWrong: "फ़ोन नंबर या PIN गलत है",
     startForgotPin: "PIN भूल गए? हमें फ़ोन करें, हम नया PIN दे देंगे।",
     startBusy: "बहुत बार कोशिश हुई। कुछ मिनट बाद फिर कोशिश करें।",
+    startShopType: "कैसी दुकान है?",
+    startShopTypeRequired: "दुकान का प्रकार चुनिए",
 
     voiceTitle: 'बोलकर सामान संभालें',
     voiceIdle: 'माइक दबाइए, फिर एक बार में एक बात बोलिए।',

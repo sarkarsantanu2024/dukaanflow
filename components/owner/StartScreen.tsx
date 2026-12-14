@@ -28,6 +28,10 @@ import { PhoneIcon } from '@/components/ui/Icon';
 import { toAsciiDigits } from '@/lib/digits';
 import { ownerDict } from '@/lib/owner-i18n';
 import { LOCALE_LABELS, LOCALES, type Locale } from '@/lib/i18n';
+import { SHOP_TYPES } from '@/lib/validators';
+import { SHOP_TYPE_EMOJI, SHOP_TYPE_NAMES } from '@/lib/shop-type-names';
+
+type ShopTypeId = (typeof SHOP_TYPES)[number];
 
 type Mode = 'signup' | 'login';
 
@@ -85,6 +89,7 @@ export function StartScreen({
 
   const [ownerName, setOwnerName] = useState('');
   const [phone, setPhone] = useState('');
+  const [shopType, setShopType] = useState<ShopTypeId | ''>('');
   const [pin, setPin] = useState('');
   const [pinAgain, setPinAgain] = useState('');
   const [shopName, setShopName] = useState('');
@@ -105,6 +110,7 @@ export function StartScreen({
     const out: Record<string, string> = {};
     if (fields?.ownerName) out.ownerName = t.startNameRequired;
     if (fields?.phone) out.phone = fields.phone === 'exists' ? t.startPhoneExists : t.startPhoneInvalid;
+    if (fields?.type) out.type = t.startShopTypeRequired;
     if (fields?.pin) out.pin = fields.pin === 'easy' ? t.startPinEasy : t.startPinInvalid;
     if (Object.keys(out).length === 0) out.form = status === 401 ? t.startLoginWrong : t.networkError;
     return out;
@@ -152,6 +158,7 @@ export function StartScreen({
     const found: Record<string, string> = {};
     if (ownerName.trim().length < 2) found.ownerName = t.startNameRequired;
     if (!looksLikeMobile(phone)) found.phone = t.startPhoneInvalid;
+    if (!shopType) found.type = t.startShopTypeRequired;
     if (pin.length !== 6) found.pin = t.startPinInvalid;
     else if (pin !== pinAgain) found.pinAgain = t.startPinMismatch;
     if (Object.keys(found).length) {
@@ -161,6 +168,7 @@ export function StartScreen({
     await post('/api/start/signup', {
       ownerName,
       phone,
+      type: shopType,
       pin,
       shopName,
       ownerImageData: photo,
@@ -266,6 +274,37 @@ export function StartScreen({
                   className={clsx(fieldClass, 'tabular-nums', errors.phone ? 'border-red-400' : 'border-slate-300')}
                 />
               </Field>
+
+              {/* BUTTONS, NOT A DROP-DOWN: eight choices a shopkeeper can see
+                  at once and tap, each with a picture, beats a closed box
+                  they have to know to open. Nothing is pre-chosen, so nobody
+                  ends up a grocery by not noticing the question. */}
+              <fieldset>
+                <legend className="text-sm font-semibold text-slate-700">{t.startShopType}</legend>
+                <div className="mt-1.5 grid grid-cols-2 gap-2">
+                  {SHOP_TYPES.map((type) => (
+                    <button
+                      key={type}
+                      type="button"
+                      onClick={() => {
+                        setShopType(type);
+                        setErrors(({ type: _gone, ...rest }) => rest);
+                      }}
+                      aria-pressed={shopType === type}
+                      className={clsx(
+                        'flex min-h-12 items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium leading-tight transition',
+                        shopType === type
+                          ? 'bg-brand-50 text-brand-900 ring-2 ring-brand-600'
+                          : 'bg-white text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50',
+                      )}
+                    >
+                      <span aria-hidden className="text-xl leading-none">{SHOP_TYPE_EMOJI[type]}</span>
+                      <span className="min-w-0">{SHOP_TYPE_NAMES[locale][type]}</span>
+                    </button>
+                  ))}
+                </div>
+                {errors.type && <p className="mt-1 text-sm font-medium text-red-600">{errors.type}</p>}
+              </fieldset>
 
               <Field label={t.startPin} hint={t.startPinHint} error={errors.pin}>
                 {pinInput(pin, setPin, Boolean(errors.pin))}
