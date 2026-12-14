@@ -91,34 +91,30 @@ export function ShutterSwitch({
       title={open ? t.shutterCloseAction : t.shutterOpenAction}
       aria-label={open ? t.shutterOpen : t.shutterClosed}
       className={clsx(
-        'inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full pl-1.5 pr-2.5 text-sm font-semibold ring-1 transition disabled:opacity-60',
+        'inline-flex h-10 shrink-0 items-center rounded-full px-1.5 transition disabled:opacity-60',
         // Amber, loudly, while the shop is shut. An owner who closed for the
         // afternoon and forgot is the failure this exists to prevent, and it
         // has to be readable from across a counter without being looked for.
-        open
-          ? 'bg-brand-50 text-brand-800 ring-brand-200'
-          : 'bg-amber-100 text-amber-800 ring-amber-300',
+        // Open is the normal state and asks for no attention: just the switch.
+        !open && 'bg-amber-100 ring-1 ring-amber-300',
       )}
     >
       <span
         aria-hidden
         className={clsx(
-          'relative h-5 w-9 shrink-0 rounded-full transition',
+          // A full-size phone switch, so it reads as one without a word
+          // beside it (the word came off again, 2026-12, by request).
+          'relative h-6 w-11 shrink-0 rounded-full transition',
           open ? 'bg-brand-500' : 'bg-slate-300',
         )}
       >
         <span
           className={clsx(
-            'absolute top-0.5 h-4 w-4 rounded-full bg-card shadow transition-all',
-            open ? 'left-[1.15rem]' : 'left-0.5',
+            'absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all',
+            open ? 'left-[1.375rem]' : 'left-0.5',
           )}
         />
       </span>
-      {/* THE WORD IS BACK (2026-12). It came off on 2026-10-01 to save width
-          on a crowded header, and owners could not tell what the switch was.
-          The header has room again now that the rarely-used controls live in
-          the Menu. It says what is TRUE NOW, not what a tap will do. */}
-      <span aria-hidden>{open ? t.shutterWordOpen : t.shutterWordClosed}</span>
     </button>
   );
 }

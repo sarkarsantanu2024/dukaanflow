@@ -21,7 +21,6 @@
 
 import { useState } from 'react';
 import clsx from 'clsx';
-import { AlponaMotif } from '@/components/ui/Ornament';
 import { formatPaise } from '@/lib/money';
 import { ownerDict } from '@/lib/owner-i18n';
 import type { Locale } from '@/lib/i18n';
@@ -74,13 +73,13 @@ export function TakingsPanel({
    * keeping the meaning and the contrast at once.
    */
   const rows: { label: string; paise: number; count: number; tone: string }[] = [
-    { label: t.takingsCash, paise: figures.cashPaise, count: figures.cashCount, tone: 'text-white' },
-    { label: t.takingsUpi, paise: figures.upiPaise, count: figures.upiCount, tone: 'text-white' },
+    { label: t.takingsCash, paise: figures.cashPaise, count: figures.cashCount, tone: 'text-slate-900' },
+    { label: t.takingsUpi, paise: figures.upiPaise, count: figures.upiCount, tone: 'text-slate-900' },
     {
       label: t.takingsKhata,
       paise: figures.khataPaise,
       count: figures.khataCount,
-      tone: 'text-amber-300',
+      tone: 'text-amber-700',
     },
   ];
 
@@ -122,8 +121,10 @@ export function TakingsPanel({
           The panel is card-sized, which is the whole licence for a gradient
           here — see the note on `hero` in the Tailwind config. Across a full
           page this would band on the phones this runs on. */}
-      <div className="relative overflow-hidden rounded-2xl bg-hero p-4 shadow-float">
-        <AlponaMotif className="pointer-events-none absolute -right-6 -top-10 h-40 w-40 text-white/10" />
+      {/* A WHITE CARD NOW (2026-12), not the deep green panel: owners said
+          the app had too much green, and this was the biggest block of it.
+          The figure is still the largest thing on the card. */}
+      <div className="relative overflow-hidden rounded-2xl border border-glass-edge bg-card p-4 shadow-raised">
 
         <div className="relative">
           {/* THE SWITCH SITS INSIDE THE PANEL IT CHANGES.
@@ -136,7 +137,7 @@ export function TakingsPanel({
               Recessed track, raised thumb: the group is a well in the panel and
               the selected half sits proud of it, so the choice reads without
               colour doing the work. */}
-          <div className="mb-3 flex rounded-full bg-black/15 p-1 ring-1 ring-white/10">
+          <div className="mb-3 flex rounded-full bg-slate-100 p-1">
             {(
               [
                 { id: 'today' as const, label: t.takingsToday },
@@ -152,8 +153,8 @@ export function TakingsPanel({
                 className={clsx(
                   'h-10 flex-1 rounded-full px-1 text-sm font-medium leading-tight transition',
                   period === option.id
-                    ? 'bg-card text-brand-800 shadow-raised'
-                    : 'text-white/70 hover:text-white',
+                    ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200'
+                    : 'text-slate-500 hover:text-slate-800',
                 )}
               >
                 {option.label}
@@ -161,19 +162,19 @@ export function TakingsPanel({
             ))}
           </div>
 
-          <p className="text-sm font-medium text-brand-100">{t.takingsTotal}</p>
+          <p className="text-sm font-medium text-slate-500">{t.takingsTotal}</p>
           {/* AS BIG AS IT WILL GO. This is the number the owner opened the app
               for, and every reference of a money screen that works does the
               same thing: the figure is the screen, and the labels are small
               around it. `tracking-tight` because digits at this size drift
               apart, and `break-words` so a lakh-rupee day still fits a 375px
               phone rather than running off it. */}
-          <p className="mt-0.5 break-words text-4xl font-light tabular-nums tracking-tight text-white">
+          <p className="mt-0.5 break-words text-4xl font-semibold tabular-nums tracking-tight text-slate-900">
             {formatPaise(figures.totalPaise)}
           </p>
 
           {figures.totalPaise === 0 && figures.pendingPaise === 0 ? (
-            <p className="mt-3 text-sm text-brand-100">{t.takingsNothing}</p>
+            <p className="mt-3 text-sm text-slate-500">{t.takingsNothing}</p>
           ) : (
             // Three tiles rather than a list: the owner reads the split at a
             // glance, and the three sit level so no one of them reads as more
@@ -185,8 +186,8 @@ export function TakingsPanel({
             // onto it.
             <div className="mt-3 grid grid-cols-3 gap-1.5 text-center">
               {rows.map((row) => (
-                <div key={row.label} className="rounded-xl bg-veil px-1 py-2 ring-1 ring-white/25 backdrop-blur-sm">
-                  <div className="text-[11px] font-medium text-brand-100">{row.label}</div>
+                <div key={row.label} className="rounded-xl bg-slate-50 px-1 py-2 ring-1 ring-slate-200">
+                  <div className="text-[11px] font-medium text-slate-500">{row.label}</div>
                   <div className={clsx('mt-0.5 text-sm font-normal tabular-nums', row.tone)}>
                     {formatPaise(row.paise)}
                   </div>

@@ -74,6 +74,7 @@ export function Drawer({
   onClose,
   modal = true,
   closeOnBack = false,
+  side = false,
   children,
 }: {
   open: boolean;
@@ -114,6 +115,13 @@ export function Drawer({
   onClose: () => void;
   /** The phone's back button closes this drawer — see `useBackCloses`. */
   closeOnBack?: boolean;
+  /**
+   * A side menu rather than a full panel: about 85% of a phone's width, so
+   * the screen it opened over stays in view on the left, and a tap on that
+   * shaded strip closes it, the way a phone's own side menus behave. Added
+   * for the owner app's Menu (2026-12).
+   */
+  side?: boolean;
   children: React.ReactNode;
 }) {
   useBackCloses(open && closeOnBack, onClose);
@@ -198,6 +206,7 @@ export function Drawer({
           the shopper carries on picking things. */}
       <div
         aria-hidden
+        onClick={side ? onClose : undefined}
         className={clsx(
           'absolute inset-0 bg-slate-900/50 backdrop-blur-[1px]',
           leaving ? 'animate-fade-out' : 'animate-fade-in',
@@ -215,7 +224,8 @@ export function Drawer({
           }
         }}
         className={clsx(
-          'relative flex h-full w-full max-w-md flex-col bg-slate-100 shadow-sheet',
+          'relative flex h-full flex-col bg-slate-100 shadow-sheet',
+          side ? 'w-[85vw] max-w-[22rem] rounded-l-3xl overflow-hidden' : 'w-full max-w-md',
           // The panel itself is always interactive, even when its container is
           // letting clicks through to the page behind.
           !modal && 'pointer-events-auto',

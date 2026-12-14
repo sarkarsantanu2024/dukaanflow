@@ -90,10 +90,12 @@ export function ShopClock({ locale = 'en' }: { locale?: Locale }) {
     // `pointer-events-none` because it is a read-out, not a control, and it
     // sits over the top of the page content.
     <div className="pointer-events-none absolute inset-x-0 top-full z-10 flex justify-center">
-      <span className="inline-flex items-center gap-2 rounded-b-xl bg-brand-600 px-4 py-1.5 shadow-lg shadow-brand-900/20">
-        <ClockIcon aria-hidden className="h-4 w-4 shrink-0 text-brand-200" />
-        <span className="text-xs font-semibold text-brand-50">{date}</span>
-        <span className="text-sm font-semibold tabular-nums leading-none text-white">{time}</span>
+      {/* WHITE, not brand green (2026-12): owners said the screen had too
+          much green. It continues the white header it hangs from. */}
+      <span className="inline-flex items-center gap-2 rounded-b-xl border-x border-b border-slate-200 bg-white px-4 py-1.5 shadow-sm">
+        <ClockIcon aria-hidden className="h-4 w-4 shrink-0 text-slate-400" />
+        <span className="text-xs font-semibold text-slate-500">{date}</span>
+        <span className="text-sm font-semibold tabular-nums leading-none text-slate-900">{time}</span>
       </span>
     </div>
   );

@@ -35,6 +35,31 @@ type OwnerDictionary = {
   /** One word for the header switch: what is true now. */
   shutterWordOpen: string;
   shutterWordClosed: string;
+  /** The /start page: an owner opening their own shop, or coming back by phone. */
+  startTitle: string;
+  startFree: string;
+  startNewTab: string;
+  startLoginTab: string;
+  startOwnerName: string;
+  startPhone: string;
+  startPhoneHint: string;
+  startPin: string;
+  startPinHint: string;
+  startPinAgain: string;
+  startPinMismatch: string;
+  startPinEasy: string;
+  startShopName: string;
+  startShopNameHint: string;
+  startPhoto: string;
+  startCreate: string;
+  startPhoneExists: string;
+  startNameRequired: string;
+  startPhoneInvalid: string;
+  startPinInvalid: string;
+  startLoginButton: string;
+  startLoginWrong: string;
+  startForgotPin: string;
+  startBusy: string;
 
   voiceTitle: string;
   voiceIdle: string;
@@ -771,6 +796,30 @@ export const OWNER_DICTIONARIES: Record<Locale, OwnerDictionary> = {
     menuSignOutNo: 'No, stay',
     shutterWordOpen: 'Open',
     shutterWordClosed: 'Closed',
+    startTitle: "Open your shop on your phone",
+    startFree: "3 months free. After that ₹100 a month.",
+    startNewTab: "New shop",
+    startLoginTab: "I already have a shop",
+    startOwnerName: "Your name",
+    startPhone: "Your mobile number",
+    startPhoneHint: "Customers will call and WhatsApp this number",
+    startPin: "Choose a 6-digit PIN",
+    startPinHint: "You need it only on a new phone. Do not tell anyone.",
+    startPinAgain: "Type the same PIN again",
+    startPinMismatch: "The two PINs are not the same",
+    startPinEasy: "This PIN is too easy to guess. Please choose another.",
+    startShopName: "Shop name (optional)",
+    startShopNameHint: "Leave it empty to use your name",
+    startPhoto: "Your photo (optional)",
+    startCreate: "Start my free shop",
+    startPhoneExists: "This number already has a shop. Please sign in.",
+    startNameRequired: "Please write your name",
+    startPhoneInvalid: "Enter a 10-digit mobile number",
+    startPinInvalid: "Enter 6 digits",
+    startLoginButton: "Open my shop",
+    startLoginWrong: "Wrong phone number or PIN",
+    startForgotPin: "Forgot your PIN? Call us and we will set a new one.",
+    startBusy: "Too many tries. Please wait a few minutes.",
 
     voiceTitle: 'Manage items by voice',
     voiceIdle: 'Tap the mic, then say one instruction per sentence.',
@@ -1376,6 +1425,30 @@ export const OWNER_DICTIONARIES: Record<Locale, OwnerDictionary> = {
     menuSignOutNo: 'না, থাকুক',
     shutterWordOpen: 'খোলা',
     shutterWordClosed: 'বন্ধ',
+    startTitle: "ফোনেই আপনার দোকান খুলুন",
+    startFree: "৩ মাস বিনামূল্যে। তারপর মাসে ₹১০০।",
+    startNewTab: "নতুন দোকান",
+    startLoginTab: "আমার দোকান আছে",
+    startOwnerName: "আপনার নাম",
+    startPhone: "আপনার মোবাইল নম্বর",
+    startPhoneHint: "ক্রেতারা এই নম্বরে ফোন ও WhatsApp করবেন",
+    startPin: "৬ সংখ্যার একটি PIN বেছে নিন",
+    startPinHint: "শুধু নতুন ফোনে লাগবে। কাউকে বলবেন না।",
+    startPinAgain: "একই PIN আবার লিখুন",
+    startPinMismatch: "দুটো PIN মিলছে না",
+    startPinEasy: "এই PIN সহজেই আন্দাজ করা যায়। অন্য একটি বেছে নিন।",
+    startShopName: "দোকানের নাম (না দিলেও চলবে)",
+    startShopNameHint: "খালি রাখলে আপনার নাম ব্যবহার হবে",
+    startPhoto: "আপনার ছবি (না দিলেও চলবে)",
+    startCreate: "বিনামূল্যে দোকান শুরু করুন",
+    startPhoneExists: "এই নম্বরে আগেই দোকান আছে। সাইন ইন করুন।",
+    startNameRequired: "আপনার নাম লিখুন",
+    startPhoneInvalid: "১০ সংখ্যার মোবাইল নম্বর দিন",
+    startPinInvalid: "৬টি সংখ্যা দিন",
+    startLoginButton: "আমার দোকান খুলুন",
+    startLoginWrong: "ফোন নম্বর বা PIN ভুল",
+    startForgotPin: "PIN ভুলে গেছেন? আমাদের ফোন করুন, নতুন PIN দিয়ে দেব।",
+    startBusy: "অনেকবার চেষ্টা হয়েছে। কয়েক মিনিট পরে আবার চেষ্টা করুন।",
 
     voiceTitle: 'কথা বলে জিনিস সামলান',
     voiceIdle: 'মাইকে চাপ দিন, তারপর এক বাক্যে একটি নির্দেশ বলুন।',
@@ -1965,6 +2038,30 @@ export const OWNER_DICTIONARIES: Record<Locale, OwnerDictionary> = {
     menuSignOutNo: 'नहीं, रहने दें',
     shutterWordOpen: 'खुली',
     shutterWordClosed: 'बंद',
+    startTitle: "फ़ोन पर ही अपनी दुकान खोलिए",
+    startFree: "3 महीने मुफ़्त। उसके बाद ₹100 महीना।",
+    startNewTab: "नई दुकान",
+    startLoginTab: "मेरी दुकान पहले से है",
+    startOwnerName: "आपका नाम",
+    startPhone: "आपका मोबाइल नंबर",
+    startPhoneHint: "ग्राहक इसी नंबर पर फ़ोन और WhatsApp करेंगे",
+    startPin: "6 अंकों का PIN चुनिए",
+    startPinHint: "सिर्फ़ नए फ़ोन पर लगेगा। किसी को न बताएँ।",
+    startPinAgain: "वही PIN दोबारा लिखिए",
+    startPinMismatch: "दोनों PIN एक जैसे नहीं हैं",
+    startPinEasy: "यह PIN आसानी से अंदाज़ा लग जाता है। कोई और चुनिए।",
+    startShopName: "दुकान का नाम (ज़रूरी नहीं)",
+    startShopNameHint: "खाली छोड़ें तो आपका नाम लगेगा",
+    startPhoto: "आपकी फ़ोटो (ज़रूरी नहीं)",
+    startCreate: "मुफ़्त दुकान शुरू करें",
+    startPhoneExists: "इस नंबर पर पहले से दुकान है। साइन इन करें।",
+    startNameRequired: "अपना नाम लिखिए",
+    startPhoneInvalid: "10 अंकों का मोबाइल नंबर डालिए",
+    startPinInvalid: "6 अंक डालिए",
+    startLoginButton: "मेरी दुकान खोलें",
+    startLoginWrong: "फ़ोन नंबर या PIN गलत है",
+    startForgotPin: "PIN भूल गए? हमें फ़ोन करें, हम नया PIN दे देंगे।",
+    startBusy: "बहुत बार कोशिश हुई। कुछ मिनट बाद फिर कोशिश करें।",
 
     voiceTitle: 'बोलकर सामान संभालें',
     voiceIdle: 'माइक दबाइए, फिर एक बार में एक बात बोलिए।',

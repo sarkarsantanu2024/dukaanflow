@@ -117,9 +117,9 @@ export function ShopQrCard({ slug, shop, locale }: { slug: string; shop: PosterS
           type="button"
           onClick={() => void download()}
           disabled={busy}
-          className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-brand-300 bg-card px-2 py-1.5 text-sm font-semibold leading-tight text-brand-800 disabled:opacity-60"
+          className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-2 py-1.5 text-sm font-semibold leading-tight text-slate-800 transition hover:bg-slate-50 disabled:opacity-60"
         >
-          <InstallIcon className="h-[18px] w-[18px]" />
+          <InstallIcon className="h-[18px] w-[18px] text-slate-500" />
           {t.shopQrDownload}
         </button>
         <button
@@ -128,9 +128,12 @@ export function ShopQrCard({ slug, shop, locale }: { slug: string; shop: PosterS
             setSending(true);
             setBadNumber(false);
           }}
-          className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#25D366] px-2 py-1.5 text-sm font-semibold leading-tight text-white"
+          // White with WhatsApp's green on the icon only (2026-12): a solid
+          // green slab here was one more block of green on a screen owners
+          // said had too much of it. The logo alone says "WhatsApp".
+          className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-2 py-1.5 text-sm font-semibold leading-tight text-slate-800 transition hover:bg-slate-50"
         >
-          <WhatsAppIcon className="h-[18px] w-[18px]" />
+          <WhatsAppIcon className="h-[18px] w-[18px] text-[#25D366]" />
           {t.shopQrSend}
         </button>
       </div>

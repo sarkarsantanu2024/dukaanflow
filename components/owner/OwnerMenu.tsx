@@ -23,7 +23,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import clsx from 'clsx';
-import { Modal } from '@/components/ui/Modal';
+import { Drawer } from '@/components/ui/Drawer';
 import { useToast } from '@/components/ui/Toast';
 import { PhoneIcon, SignOutIcon } from '@/components/ui/Icon';
 import { Spinner } from '@/components/ui/Spinner';
@@ -39,12 +39,17 @@ function GroupTitle({ children }: { children: React.ReactNode }) {
 export function OwnerMenu({
   slug,
   locale,
+  shopName,
+  ownerImageData,
   settings,
   open,
   onClose,
 }: {
   slug: string;
   locale: Locale;
+  /** Who is signed in, shown at the top of the drawer. */
+  shopName: string;
+  ownerImageData: string;
   settings: OwnerSettings;
   open: boolean;
   onClose: () => void;
@@ -92,8 +97,29 @@ export function OwnerMenu({
   }
 
   return (
-    <Modal open={open} title={t.appMenuTitle} onClose={close} size="md" closeOnBack>
-      <div className="space-y-4">
+    // A SIDE DRAWER FROM THE RIGHT (2026-12, by request), not a pop-up in the
+    // middle of the screen: it slides in from the side the Menu button is on,
+    // and a tap on the shaded part of the screen, Escape or the phone's back
+    // button closes it.
+    <Drawer open={open} title={t.appMenuTitle} onClose={close} closeOnBack side>
+      <div className="space-y-5">
+        {/* Whose shop this is, the way every phone's side menu opens: the
+            picture and the name first. */}
+        <div className="flex items-center gap-3 rounded-2xl bg-card p-3 shadow-sm ring-1 ring-slate-200">
+          {ownerImageData ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={ownerImageData} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" />
+          ) : (
+            <span
+              aria-hidden
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-xl font-semibold text-brand-800"
+            >
+              {shopName.trim().charAt(0).toUpperCase()}
+            </span>
+          )}
+          <p className="min-w-0 flex-1 truncate text-base font-semibold text-slate-900">{shopName}</p>
+        </div>
+
         {/* MY SHOP — the plan, voice announcement, notice and delivery rows,
             exactly as they were under the gear. */}
         <section>
@@ -178,6 +204,6 @@ export function OwnerMenu({
           </div>
         </section>
       </div>
-    </Modal>
+    </Drawer>
   );
 }

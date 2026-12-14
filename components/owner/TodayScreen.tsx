@@ -4,17 +4,16 @@ import { useState } from 'react';
 import Link from 'next/link';
 import clsx from 'clsx';
 import { ownerDict } from '@/lib/owner-i18n';
-import { BellIcon, BoxIcon, CheckIcon, RupeeIcon, TruckIcon } from '@/components/ui/Icon';
+import { BellIcon, BoxIcon, ChevronRightIcon, RupeeIcon, TruckIcon } from '@/components/ui/Icon';
 import { StartDayRow } from './StartDayRow';
 import { QuietShopArt } from '@/components/ui/Ornament';
-import { TakingsPanel } from './TakingsPanel';
 import { ShopQrCard, type PosterShop } from './ShopQrCard';
 import { OwnerInstallCard } from './OwnerInstallCard';
 import { RestockCard } from './RestockCard';
 import { Modal } from '@/components/ui/Modal';
 import type { RestockItem } from '@/lib/restock';
 import type { Locale } from '@/lib/i18n';
-import type { Drawer, Takings } from '@/lib/takings';
+import type { Drawer } from '@/lib/takings';
 
 /**
  * "আজকের দোকান" — the owner's morning briefing, and the app's landing screen.
@@ -127,8 +126,13 @@ function ActionCard({
           pill took enough of a 375px row that "১টি Order অপেক্ষা করছে" broke
           across two lines beside it. The label is the news and the pill is the
           way to act on it, so when the row is tight the pill gives way. */}
-      <span className="shrink-0 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm">
+      {/* A quiet "see ›" link, not a solid green pill (2026-12): with one
+          pill per card the screen was a column of green buttons, and owners
+          said there was too much green. The whole card is the tap target
+          anyway; this only says where it goes. */}
+      <span className="flex shrink-0 items-center gap-0.5 text-sm font-semibold text-slate-600">
         {action}
+        <ChevronRightIcon className="h-4 w-4 text-slate-400" />
       </span>
     </>
   );
@@ -147,9 +151,6 @@ export function TodayScreen({
   slug,
   locale,
   counts,
-  today,
-  month,
-  lastMonth,
   drawer,
   shop,
   restockItems,
@@ -157,12 +158,7 @@ export function TodayScreen({
   slug: string;
   locale: Locale;
   counts: TodayCounts;
-  /** Today's and this month's takings, and today's cash drawer — the "হিসাব"
-   *  that used to live behind a tab on the khata screen, now on the home. */
-  today: Takings;
-  month: Takings;
-  /** The whole of last month — as far back as the owner app goes. */
-  lastMonth: Takings;
+  /** Today's cash drawer, for the opening-cash row. */
   drawer: Drawer | null;
   /** What the shop's QR poster prints. */
   shop: PosterShop;
@@ -217,8 +213,11 @@ export function TodayScreen({
           float is set — moved off the khata screen's "হিসাব" tab, which no
           longer exists. Its own today/month switch lives inside it; the opening
           cash it used to ask for is the row at the top of this screen now. */}
-      <TakingsPanel slug={slug} today={today} month={month} lastMonth={lastMonth} drawer={drawer} locale={locale} />
-
+      {/* THE SALES PANEL MOVED TO THE KHATA TAB (2026-12, by request): the
+          home screen is for what needs the owner today, and a big money panel
+          showing ₹0 most mornings was the loudest thing on it. Today's,
+          this month's and last month's takings are unchanged, at the top of
+          the Khata tab. */}
       {/* The shop's own QR: download the poster, or send the shop to a number. */}
       <ShopQrCard slug={slug} shop={shop} locale={locale} />
 

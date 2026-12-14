@@ -31,14 +31,14 @@ export function OwnerInstallCard({ slug, locale }: { slug: string; locale: Local
         onClick={() => void install()}
         className="flex w-full items-center gap-3 rounded-2xl border border-glass-edge bg-glass p-3 text-left shadow-raised transition hover:shadow-float active:scale-[0.99]"
       >
-        <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-brand-700 ring-1 ring-brand-200">
+        <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 ring-1 ring-slate-200">
           <InstallIcon className="h-5 w-5" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-semibold leading-snug text-slate-900">{t.installCardTitle}</span>
           <span className="block text-xs leading-snug text-slate-600">{t.installCardHint}</span>
         </span>
-        <span className="shrink-0 rounded-full bg-brand-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm">
+        <span className="shrink-0 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700">
           {t.installNow}
         </span>
       </button>
