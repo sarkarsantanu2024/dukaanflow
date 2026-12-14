@@ -8,10 +8,10 @@ import { SIGNUP_TRIAL_DAYS } from '@/lib/plans';
  * promises made to the owner (three months free, not asked for the PIN again).
  */
 
-const base = { ownerName: 'Ramesh Das', phone: '9830012345', pin: '482915' };
+const base = { ownerName: 'Ramesh Das', phone: '9830012345', type: 'GROCERY', pin: '482915' };
 
 describe('owner signup', () => {
-  it('needs only a name, a number and a PIN', () => {
+  it('needs only a name, a number, a kind of shop and a PIN', () => {
     const parsed = ownerSignupSchema.safeParse(base);
     expect(parsed.success).toBe(true);
     if (parsed.success) {
@@ -43,6 +43,12 @@ describe('owner signup', () => {
   it('refuses a PIN that is not six digits', () => {
     expect(ownerSignupSchema.safeParse({ ...base, pin: '4829' }).success).toBe(false);
     expect(ownerSignupSchema.safeParse({ ...base, pin: 'abcdef' }).success).toBe(false);
+  });
+
+  it('needs the kind of shop, from the offered list', () => {
+    const { type: _type, ...noType } = base;
+    expect(ownerSignupSchema.safeParse(noType).success).toBe(false);
+    expect(ownerSignupSchema.safeParse({ ...base, type: 'RESTAURANT' }).success).toBe(false);
   });
 
   it('needs a name of at least two letters', () => {

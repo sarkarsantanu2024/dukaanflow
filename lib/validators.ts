@@ -839,6 +839,8 @@ const newPinSchema = z
 export const ownerSignupSchema = z.object({
   ownerName: z.string().trim().min(2, 'name').max(60),
   phone: phoneSchema,
+  /** One of the offered kinds. It decides the units and the ready-made items. */
+  type: z.enum(SHOP_TYPES, { message: 'type' }),
   pin: newPinSchema,
   shopName: z.string().trim().max(80).default(''),
   ownerImageData: imageDataSchema.default(''),

@@ -49,7 +49,7 @@ export async function POST(request: Request) {
 
   const parsed = ownerSignupSchema.safeParse(await readJson(request));
   if (!parsed.success) return invalid(parsed.error);
-  const { ownerName, phone, pin, shopName, ownerImageData, locale } = parsed.data;
+  const { ownerName, phone, type, pin, shopName, ownerImageData, locale } = parsed.data;
 
   // Demo shops share numbers with real ones on purpose, so they do not count.
   const existing = await prisma.shop.findFirst({
@@ -72,6 +72,7 @@ export async function POST(request: Request) {
         name,
         ownerName,
         phone,
+        type,
         locale,
         slug,
         ownerImageData,
