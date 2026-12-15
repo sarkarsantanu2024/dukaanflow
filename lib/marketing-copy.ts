@@ -6,7 +6,7 @@ import {
   PLAN_SPECS,
   SETUP_FEE_PAISE,
   STANDARD_PRICE,
-  TRIAL_DAYS,
+  TRIAL_MONTHS,
   planItems,
   type Plan,
 } from './plans';
@@ -665,9 +665,9 @@ export const LANDING = {
     watch: { en: 'Watch the videos', bn: 'ভিডিও দেখুন', hi: 'वीडियो देखें' },
     checks: [
       {
-        en: `${TRIAL_DAYS}-day free trial`,
-        bn: `${TRIAL_DAYS} দিন বিনামূল্যে`,
-        hi: `${TRIAL_DAYS} दिन मुफ़्त`,
+        en: `${TRIAL_MONTHS} months free`,
+        bn: `${TRIAL_MONTHS} মাস বিনামূল্যে`,
+        hi: `${TRIAL_MONTHS} महीने मुफ़्त`,
       },
       { en: 'Zero commission', bn: 'শূন্য কমিশন', hi: 'ज़ीरो कमीशन' },
       { en: 'No app to install', bn: 'অ্যাপ ইনস্টল নয়', hi: 'ऐप इंस्टॉल नहीं' },
@@ -697,7 +697,7 @@ export const LANDING = {
     },
     {
       accent: false,
-      value: { en: `${TRIAL_DAYS} days`, bn: `${TRIAL_DAYS} দিন`, hi: `${TRIAL_DAYS} दिन` },
+      value: { en: `${TRIAL_MONTHS} months`, bn: `${TRIAL_MONTHS} মাস`, hi: `${TRIAL_MONTHS} महीने` },
       label: { en: 'Free trial, no advance payment', bn: 'বিনামূল্যে, আগাম টাকা নয়', hi: 'मुफ़्त, कोई एडवांस नहीं' },
     },
   ],
@@ -830,9 +830,9 @@ export const LANDING = {
       hi: 'महीने का एक ही दाम। कोई कमीशन नहीं।',
     },
     lead: {
-      en: `One plan with everything. Start with a free ${TRIAL_DAYS}-day trial — no advance payment.`,
-      bn: `একটাই প্ল্যান, সব কিছু সমেত। ${TRIAL_DAYS} দিন বিনামূল্যে শুরু করুন — আগাম টাকা লাগে না।`,
-      hi: `एक ही प्लान, सब कुछ शामिल। ${TRIAL_DAYS} दिन मुफ़्त शुरू कीजिए — कोई एडवांस नहीं।`,
+      en: `One plan with everything. Start with ${TRIAL_MONTHS} months free — no advance payment.`,
+      bn: `একটাই প্ল্যান, সব কিছু সমেত। ${TRIAL_MONTHS} মাস বিনামূল্যে শুরু করুন — আগাম টাকা লাগে না।`,
+      hi: `एक ही प्लान, सब कुछ शामिल। ${TRIAL_MONTHS} महीने मुफ़्त शुरू कीजिए — कोई एडवांस नहीं।`,
     },
     popular: { en: 'Everything included', bn: 'সব কিছু সমেত', hi: 'सब कुछ शामिल' },
     perMonth: { en: '/month', bn: '/মাস', hi: '/महीना' },
@@ -870,9 +870,9 @@ export const LANDING = {
       hi: 'दुकान ऑनलाइन लाने के लिए तैयार?',
     },
     body: {
-      en: `Start your free ${TRIAL_DAYS}-day trial today. We will set up your store and QR code with you.`,
-      bn: `আজই ${TRIAL_DAYS} দিনের বিনামূল্যে ট্রায়াল শুরু করুন। আমরা আপনার সঙ্গে থেকে দোকান আর QR কোড তৈরি করে দেব।`,
-      hi: `आज ही ${TRIAL_DAYS} दिन का मुफ़्त ट्रायल शुरू कीजिए। हम आपके साथ मिलकर दुकान और QR कोड तैयार करेंगे।`,
+      en: `Start ${TRIAL_MONTHS} months free today. We will set up your store and QR code with you.`,
+      bn: `আজই ${TRIAL_MONTHS} মাসের বিনামূল্যে ট্রায়াল শুরু করুন। আমরা আপনার সঙ্গে থেকে দোকান আর QR কোড তৈরি করে দেব।`,
+      hi: `आज ही ${TRIAL_MONTHS} महीने का मुफ़्त ट्रायल शुरू कीजिए। हम आपके साथ मिलकर दुकान और QR कोड तैयार करेंगे।`,
     },
     whatsapp: { en: 'Chat on WhatsApp', bn: 'হোয়াটসঅ্যাপে কথা বলুন', hi: 'व्हाट्सएप पर बात करें' },
   },

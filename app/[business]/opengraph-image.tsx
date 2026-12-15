@@ -2,7 +2,7 @@ import { ogCard, OG_SIZE } from '@/lib/og-card';
 import { BUSINESSES, businessBySlug, businessScreenPath } from '@/lib/business-types';
 import { screenPath } from '@/lib/landing-media';
 import { firstExisting } from '@/lib/landing-media-files';
-import { PLAN_ORDER, PLAN_SPECS, SETUP_FEE_PAISE, TRIAL_DAYS } from '@/lib/plans';
+import { PLAN_ORDER, PLAN_SPECS, SETUP_FEE_PAISE, TRIAL_MONTHS } from '@/lib/plans';
 
 /**
  * Each business page's link preview: its own headline and its own demo
@@ -32,7 +32,7 @@ export default async function Image({ params }: { params: Promise<{ business: st
   return ogCard({
     eyebrow: business.name.en,
     headline: business.headline.en,
-    footer: `₹${PLAN_SPECS[PLAN_ORDER[0]!].price}/month · ₹${SETUP_FEE_PAISE / 100} setup · ${TRIAL_DAYS}-day free trial`,
+    footer: `₹${PLAN_SPECS[PLAN_ORDER[0]!].price}/month · ₹${SETUP_FEE_PAISE / 100} setup · ${TRIAL_MONTHS} months free`,
     screenshot: shot,
   });
 }

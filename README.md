@@ -42,7 +42,7 @@ exactly what small shops fear about going online.
 | Starter | 150   | ₹199/month |
 | Pro     | 2,000 | ₹499/month |
 
-Every shop starts on 14 days of Pro. Payment is UPI, recorded by the Super Admin
+Every shop starts on 3 months (90 days) of Pro. Payment is UPI, recorded by the Super Admin
 in the shop's Subscription panel — [`app/api/admin/shop/[slug]/subscription`](app/api/admin/shop/%5Bslug%5D/subscription/route.ts)
 writes the same rows a Razorpay webhook would, so a gateway can take over later
 without the rest moving.

@@ -72,7 +72,7 @@ export async function POST(request: Request) {
         upiId,
         active,
         // The trial has to be stamped here, because nothing else ever stamps
-        // it. The console promises "14 days of Pro" on this very screen, and
+        // it. The console promises a free trial on this very screen, and
         // a shop created without it has a null `trialEndsAt` — which reads to
         // `entitlement()` as a subscription that ended before it began, and
         // locks the owner out of their own item list on day one.

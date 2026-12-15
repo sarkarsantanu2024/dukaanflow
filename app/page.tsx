@@ -46,7 +46,7 @@ import { MarketingAnalytics } from '@/components/marketing/MarketingAnalytics';
 import { VideoPlayer } from '@/components/marketing/VideoPlayer';
 import { BusinessGrid } from '@/components/marketing/BusinessGrid';
 import { HERO_BOX, LandingHeader, PhoneShot, Section, SectionHead } from '@/components/marketing/LandingKit';
-import { PLAN_ORDER, PLAN_SPECS, TRIAL_DAYS, yearPrice, yearSaving } from '@/lib/plans';
+import { PLAN_ORDER, PLAN_SPECS, TRIAL_MONTHS, yearPrice, yearSaving } from '@/lib/plans';
 import { baseUrl } from '@/lib/qr';
 import { supportDetails } from '@/lib/support';
 
@@ -73,7 +73,7 @@ import { supportDetails } from '@/lib/support';
  */
 
 const TITLE = `${BRAND_NAME} — Shop Management App for Every Local Business | QR Orders, Khata & Billing`;
-const DESCRIPTION = `Take daily and bulk orders ahead by QR code and bill the counter crowd fast — for grocery stores, sweet shops, meat and fish shops, stationery and more: digital khata, counter billing and bills on WhatsApp. One plan, ₹${PLAN_SPECS[PLAN_ORDER[0]!].price} a month. Zero commission. ${TRIAL_DAYS}-day free trial.`;
+const DESCRIPTION = `Take daily and bulk orders ahead by QR code and bill the counter crowd fast — for grocery stores, sweet shops, meat and fish shops, stationery and more: digital khata, counter billing and bills on WhatsApp. One plan, ₹${PLAN_SPECS[PLAN_ORDER[0]!].price} a month. Zero commission. ${TRIAL_MONTHS} months free.`;
 
 
 export const metadata: Metadata = {

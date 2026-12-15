@@ -273,24 +273,25 @@ export function listingChargePaise(items: number): number {
 }
 
 /**
- * Free days when a shop is created, so onboarding is never blocked.
+ * Free days when a shop is created, so onboarding is never blocked: three
+ * months, the same for every shop, whether the console made it or the owner
+ * signed up at /start. The home page promises "3 months free", so both doors
+ * must give it.
  *
  * The trial grants the standard plan — unlimited, like everything now. A shop
  * being evaluated must never hit a catalogue limit while deciding whether to
  * buy, and that includes one whose custom deal will cap it afterwards.
  */
-export const TRIAL_DAYS = 14;
+export const TRIAL_DAYS = 90;
+export const TRIAL_MONTHS = 3;
 export const TRIAL_PLAN: Plan = STANDARD_PLAN;
 
 /**
- * Free days for a shop its owner opened by themselves at /start: three months.
- *
- * Longer than the console's fourteen because nobody is there to show this
- * owner round. Three months is long enough for orders arriving on the phone to
- * become a habit before the first payment is asked for; the activation code
- * (`lib/activation-code.ts`) takes over after that.
+ * Free days for a shop its owner opened by themselves at /start. Kept as its
+ * own name so the signup route reads plainly; it equals TRIAL_DAYS. The
+ * activation code (`lib/activation-code.ts`) takes over after that.
  */
-export const SIGNUP_TRIAL_DAYS = 90;
+export const SIGNUP_TRIAL_DAYS = TRIAL_DAYS;
 
 /**
  * Days after a period ends before item editing stops. A shop whose payment is

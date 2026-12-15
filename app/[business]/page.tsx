@@ -26,7 +26,7 @@ import {
 import { LANDING, PLAN_INCLUDES, type Words } from '@/lib/marketing-copy';
 import { screenPath } from '@/lib/landing-media';
 import { LANDING_DEFAULT_LANG, type Locale } from '@/lib/i18n';
-import { PLAN_ORDER, PLAN_SPECS, TRIAL_DAYS } from '@/lib/plans';
+import { PLAN_ORDER, PLAN_SPECS, TRIAL_MONTHS } from '@/lib/plans';
 import { starterCatalogue, type StarterItem } from '@/lib/starter-catalogue';
 import { translateCategory } from '@/lib/speech';
 import { supportDetails } from '@/lib/support';
@@ -57,7 +57,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const business = businessBySlug((await params).business);
   if (!business) return {};
   const title = `${BRAND_NAME} for ${business.name.en} — QR Orders, Khata & Billing App`;
-  const description = `${business.lead.en} One plan, ₹${PLAN_SPECS[PLAN_ORDER[0]!].price} a month, ${TRIAL_DAYS}-day free trial.`;
+  const description = `${business.lead.en} One plan, ₹${PLAN_SPECS[PLAN_ORDER[0]!].price} a month, ${TRIAL_MONTHS} months free.`;
   return {
     title,
     description,
