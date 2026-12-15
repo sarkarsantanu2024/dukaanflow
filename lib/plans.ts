@@ -287,7 +287,7 @@ export const TRIAL_PLAN: Plan = STANDARD_PLAN;
  *
  * Longer than the console's fourteen because nobody is there to show this
  * owner round. Three months is long enough for orders arriving on the phone to
- * become a habit before the first ₹100 is asked for; the activation code
+ * become a habit before the first payment is asked for; the activation code
  * (`lib/activation-code.ts`) takes over after that.
  */
 export const SIGNUP_TRIAL_DAYS = 90;

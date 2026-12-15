@@ -916,6 +916,13 @@ export const paymentReviewSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('reject'), reviewNote: z.string().trim().max(200).default('') }),
 ]);
 
+/** The operator giving a code to a shop that paid them outside the app. */
+export const directCodeSchema = z.object({
+  shopSlug: z.string().trim().min(1).max(80),
+  // The two periods a shop can buy, the same as the owner's own payment screen.
+  months: z.union([z.literal(1), z.literal(12)]),
+});
+
 /** Flattens a ZodError into `{ field: message }` for the client. */
 export function fieldErrors(error: z.ZodError): Record<string, string> {
   const out: Record<string, string> = {};

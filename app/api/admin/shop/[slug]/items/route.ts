@@ -4,7 +4,7 @@ import { fail, invalid, ok, readJson, sameOrigin } from '@/lib/http';
 import { itemDeleteSchema, itemPatchSchema, itemUpsertSchema } from '@/lib/validators';
 import { checkEditAllowance, checkItemAllowance, markActivated } from '@/lib/billing';
 import { normaliseItemName, normaliseUnit } from '@/lib/units';
-import { localNames } from '@/lib/transliterate';
+import { translateName } from '@/lib/translate-names';
 
 export const runtime = 'nodejs';
 
@@ -72,7 +72,10 @@ export async function POST(request: Request, { params }: Context) {
    * back and correct, where a guessed translation could not be checked. See
    * `lib/transliterate.ts`.
    */
-  const local = localNames(name);
+  // Only asked of the model when a name is missing and the lists and the
+  // vocabulary could only guess it (see lib/translate-names.ts).
+  const local =
+    parsed.data.nameBn && parsed.data.nameHi ? { bn: '', hi: '' } : await translateName(name);
   const nameBn = parsed.data.nameBn || local.bn;
   const nameHi = parsed.data.nameHi || local.hi;
 

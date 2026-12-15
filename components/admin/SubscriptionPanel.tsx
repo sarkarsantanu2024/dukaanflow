@@ -126,7 +126,7 @@ function Block({
   title: string;
   /** The situation this control is for, in the operator's own words. */
   when?: string;
-  hint?: string;
+  hint?: React.ReactNode;
   children: React.ReactNode;
   tone?: 'plain' | 'quiet';
 }) {
@@ -442,7 +442,16 @@ export function SubscriptionPanel({ slug, state }: { slug: string; state: Subscr
       <Block
         when="They paid you"
         title="Record a payment"
-        hint="For a shop that paid you in cash or over the phone. A shop that pays from its own app comes through Payments instead, and you issue a code there."
+        hint={
+          <>
+            Turns the plan on straight away, with no code. For a shop that paid you in cash or over
+            the phone. If the owner should type a code in their own app instead,{' '}
+            <a href={`/admin/payments?shop=${encodeURIComponent(slug)}`} className="font-semibold text-brand-700 underline">
+              give them a code
+            </a>
+            .
+          </>
+        }
       >
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block">

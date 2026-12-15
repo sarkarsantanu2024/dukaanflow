@@ -3,7 +3,7 @@ import { requireShopWrite } from '@/lib/guard';
 import { fail, invalid, ok, readJson, sameOrigin } from '@/lib/http';
 import { bulkSchema } from '@/lib/validators';
 import { matchKey, parseBulk, splitNameAndUnit } from '@/lib/bulk';
-import { localNames } from '@/lib/transliterate';
+import { translateNames } from '@/lib/translate-names';
 import { checkEditAllowance, markActivated, shopEntitlement } from '@/lib/billing';
 
 export const runtime = 'nodejs';
@@ -50,6 +50,14 @@ export async function POST(request: Request, { params }: Context) {
   let room = state ? state.remaining : 0;
   const overLimit: string[] = [];
 
+  // Every name that might become a new item, translated in one go before the
+  // loop: one request to the model for the whole paste, not one per row.
+  const newNames = lines
+    .filter((line) => line.kind === 'price' && !byKey.has(matchKey(line.label, '')))
+    .map((line) => splitNameAndUnit(line.label).name)
+    .filter(Boolean);
+  const translated = await translateNames(newNames);
+
   for (const line of lines) {
     const key = matchKey(line.label, '');
     const itemId = byKey.get(key);
@@ -91,7 +99,7 @@ export async function POST(request: Request, { params }: Context) {
     // A pasted list is typed in one language and read in three. Without this
     // a Bengali shop that pastes "Rice 1 kg = 55" lists a row its own owner
     // reads in roman letters.
-    const known = localNames(name);
+    const known = translated.get(name.trim().toLowerCase().replace(/\s+/g, ' ')) ?? { bn: '', hi: '' };
 
     const item = await prisma.item.upsert({
       where: { shopId_name_unit: { shopId: shop.id, name, unit } },

@@ -5,6 +5,7 @@ import {
   PaymentRequestsPanel,
   type AdminPaymentRequest,
 } from '@/components/admin/PaymentRequestsPanel';
+import { GiveCodePanel, type CodeShop } from '@/components/admin/GiveCodePanel';
 import { canBePaid, operatorPayment } from '@/lib/payment-settings';
 import { BRAND_NAME } from '@/lib/brand';
 import type { Plan } from '@/lib/plans';
@@ -23,8 +24,43 @@ export const metadata = { title: `${BRAND_NAME} — Payments` };
  * The queue is deliberately first. Settings change twice a year; the queue is
  * why anybody opens this page.
  */
-export default async function PaymentsPage() {
-  const [settings, rows] = await Promise.all([
+/** "12 Mar 2027", in Indian time, written once on the server. */
+function day(date: Date): string {
+  return date.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Asia/Kolkata',
+  });
+}
+
+/** One line on where a shop stands, for picking it out of the search. */
+function standingLine(shop: {
+  subscriptionStatus: string;
+  trialEndsAt: Date | null;
+  currentPeriodEnd: Date | null;
+}): string {
+  const now = Date.now();
+  if (shop.subscriptionStatus === 'TRIALING' && shop.trialEndsAt) {
+    return shop.trialEndsAt.getTime() > now
+      ? `Free until ${day(shop.trialEndsAt)}`
+      : `Free time ended ${day(shop.trialEndsAt)}`;
+  }
+  if (shop.currentPeriodEnd) {
+    return shop.currentPeriodEnd.getTime() > now
+      ? `Paid until ${day(shop.currentPeriodEnd)}`
+      : `Paid time ended ${day(shop.currentPeriodEnd)}`;
+  }
+  return shop.subscriptionStatus === 'CANCELED' ? 'Cancelled' : 'Not paid yet';
+}
+
+export default async function PaymentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ shop?: string }>;
+}) {
+  const { shop: initialSlug } = await searchParams;
+  const [settings, rows, shopRows] = await Promise.all([
     operatorPayment(),
     prisma.paymentRequest.findMany({
       // Waiting-for-you first, then codes still out, then history. Postgres
@@ -47,7 +83,31 @@ export default async function PaymentsPage() {
         shop: { select: { name: true, slug: true, phone: true } },
       },
     }),
+    // Every real shop, for the "Give a code" search. Small rows, no pictures.
+    prisma.shop.findMany({
+      where: { isDemo: false },
+      orderBy: { name: 'asc' },
+      select: {
+        slug: true,
+        name: true,
+        ownerName: true,
+        phone: true,
+        customPricePaise: true,
+        subscriptionStatus: true,
+        trialEndsAt: true,
+        currentPeriodEnd: true,
+      },
+    }),
   ]);
+
+  const shops: CodeShop[] = shopRows.map((shop) => ({
+    slug: shop.slug,
+    name: shop.name,
+    ownerName: shop.ownerName,
+    phone: shop.phone,
+    customPricePaise: shop.customPricePaise,
+    standing: standingLine(shop),
+  }));
 
   const RANK: Record<string, number> = { SUBMITTED: 0, CODE_ISSUED: 1, REJECTED: 2, ACTIVATED: 3 };
 
@@ -98,6 +158,16 @@ export default async function PaymentsPage() {
             No payment details are set, so shops have nothing to scan. Fill in the form below.
           </p>
         )}
+
+        <section>
+          <h2 className="text-base font-bold text-slate-900">Give a code</h2>
+          <p className="mb-4 mt-1 max-w-2xl text-sm text-slate-600">
+            For a shop that paid you by UPI or in cash without sending a request from its app. Find
+            the shop, choose a month or a year, and <strong>Make code</strong>. Send the 4 digits on
+            WhatsApp; the owner types them on their app&apos;s plan screen and the plan turns on.
+          </p>
+          <GiveCodePanel shops={shops} initialSlug={initialSlug} />
+        </section>
 
         <section>
           <h2 className="text-base font-bold text-slate-900">

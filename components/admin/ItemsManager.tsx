@@ -1227,6 +1227,16 @@ export function ItemsManager({
    * live, and an operator on the phone to a shopkeeper working differently from
    * the shopkeeper. One panel, one shape, both screens.
    */
+  /**
+   * The grey example in the empty boxes, from this shop's own list: "Chicken
+   * with Skin · 180 / kg" at a meat shop, not "Rice · 68" everywhere. A shop
+   * with no list of its own (Other) keeps the old example.
+   */
+  const example = catalogue[0];
+  const exampleName = example ? starterName(example, locale) : 'Rice';
+  const examplePrice = example ? paiseToInput(example.pricePaise) : '68';
+  const exampleUnit = example?.unit || t.unit;
+
   const typedForm = (
     <form id="add-item-form" onSubmit={addItem} className="space-y-2">
       {rows.map((row, index) => (
@@ -1253,7 +1263,7 @@ export function ItemsManager({
             // learns the row was never going to go has done that work for
             // nothing.
             error={duplicateRows.has(index) ? t.duplicateRow : rowErrors[index]?.name}
-            placeholder="Rice"
+            placeholder={exampleName}
           />
 
           <div
@@ -1284,7 +1294,7 @@ export function ItemsManager({
               price={{
                 value: row.price,
                 onChange: (value) => updateRow(index, { price: value }),
-                placeholder: '68',
+                placeholder: examplePrice,
                 'aria-label': t.price,
               }}
               // "₹ 20 / packet", in simple mode too, exactly as the saved row
@@ -1295,7 +1305,7 @@ export function ItemsManager({
                 value: row.unit,
                 onChange: (value) => updateRow(index, { unit: value }),
                 listId: UNIT_LIST_ID,
-                placeholder: t.unit,
+                placeholder: exampleUnit,
                 'aria-label': t.unit,
               }}
             />

@@ -19,6 +19,7 @@
  */
 
 import { suggestNames } from './speech';
+import { allStarterItems } from './starter-catalogue';
 
 import {
   BENGALI,
@@ -42,16 +43,55 @@ export { bengaliToDevanagari, devanagariToBengali, romanToDevanagari };
  * already in. Empty strings only for an empty name.
  */
 export function localNames(name: string): { bn: string; hi: string } {
+  const { bn, hi } = localNamesDetailed(name);
+  return { bn, hi };
+}
+
+/**
+ * The same, and whether any part of it is a guess.
+ *
+ * `guessed` is true when a word had to be spelt letter by letter ("with skin"
+ * → ভিথ স্কিন), or when a name typed in one Indian script was only moved into
+ * the other script (চাল becomes चाल, which is not the Hindi for rice). Those
+ * are the names worth sending for a real translation — see
+ * `lib/translate-names.ts`.
+ */
+export function localNamesDetailed(name: string): { bn: string; hi: string; guessed: boolean } {
   const trimmed = name.trim();
-  if (!trimmed) return { bn: '', hi: '' };
+  if (!trimmed) return { bn: '', hi: '', guessed: false };
+
+  // The ready-made lists hold a real translation of every item in them, made
+  // by hand: "Chicken with Skin" is চামড়া সহ মুরগি, where spelling it gave
+  // মুরগি ভিথ স্কিন — Bengali letters for English words no customer reads.
+  const listed = fromLists(trimmed);
+  if (listed) return { ...listed, guessed: false };
 
   const known = suggestNames(trimmed);
-  if (known) return { bn: known.bn, hi: known.hi };
+  if (known) return { bn: known.bn, hi: known.hi, guessed: false };
 
-  if (BENGALI.test(trimmed)) return { bn: trimmed, hi: safe(bengaliToDevanagari(trimmed)) };
-  if (DEVANAGARI.test(trimmed)) return { bn: safe(devanagariToBengali(trimmed)), hi: trimmed };
+  if (BENGALI.test(trimmed)) return { bn: trimmed, hi: safe(bengaliToDevanagari(trimmed)), guessed: true };
+  if (DEVANAGARI.test(trimmed)) return { bn: safe(devanagariToBengali(trimmed)), hi: trimmed, guessed: true };
 
-  return phraseByPhrase(trimmed);
+  const spelt = phraseByPhrase(trimmed);
+  return { bn: spelt.bn, hi: spelt.hi, guessed: spelt.unknown };
+}
+
+/** Every ready-made item, found by any of its three names, any case. */
+let LISTS: Map<string, { bn: string; hi: string }> | null = null;
+
+function fromLists(name: string): { bn: string; hi: string } | null {
+  if (!LISTS) {
+    LISTS = new Map();
+    for (const item of allStarterItems('OTHER')) {
+      if (!item.nameBn || !item.nameHi) continue;
+      const names = { bn: item.nameBn, hi: item.nameHi };
+      for (const form of [item.name, item.nameBn, item.nameHi]) {
+        const key = form.trim().toLowerCase().replace(/\s+/g, ' ');
+        if (key && !LISTS.has(key)) LISTS.set(key, names);
+      }
+    }
+  }
+  return LISTS.get(name.toLowerCase().replace(/\s+/g, ' ')) ?? null;
 }
 
 /**
@@ -142,7 +182,7 @@ const NEVER_SPELL = new Set([
 ]);
 
 /** The guessed spelling, or '' when any of its words is on `NEVER_SPELL`. */
-function safe(spelt: string): string {
+export function safe(spelt: string): string {
   const words = spelt.split(/[\s\-–—.,/()]+/).filter(Boolean);
   return words.some((word) => NEVER_SPELL.has(word)) ? '' : spelt;
 }

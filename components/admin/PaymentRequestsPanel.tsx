@@ -24,10 +24,9 @@ import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { WhatsAppIcon } from '@/components/ui/Icon';
+import { SendCodeModal, type IssuedCode } from '@/components/admin/SendCodeModal';
 import { formatPaise } from '@/lib/money';
 import { PLAN_SPECS, type Plan } from '@/lib/plans';
-import { LOCALES, LOCALE_LABELS, type Locale } from '@/lib/i18n';
 
 export type AdminPaymentRequest = {
   id: string;
@@ -57,27 +56,11 @@ export type AdminPaymentRequest = {
   createdLabel: string;
 };
 
-type IssuedCode = {
-  code: string;
-  shopName: string;
-  shopPhone: string;
-  ownerName: string;
-  planName: string;
-  months: number;
-  renewsOn: string;
-  defaultLocale: Locale;
-  /** The whole message, ready to send, in each language. */
-  messages: Record<Locale, string>;
-};
-
 export function PaymentRequestsPanel({ requests }: { requests: AdminPaymentRequest[] }) {
   const router = useRouter();
   const { push } = useToast();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [issued, setIssued] = useState<IssuedCode | null>(null);
-  // Which language the operator will send in. Seeded from the shop's own.
-  const [lang, setLang] = useState<Locale>('en');
-  const [copied, setCopied] = useState(false);
   const [zoom, setZoom] = useState<AdminPaymentRequest | null>(null);
   const [rejecting, setRejecting] = useState<AdminPaymentRequest | null>(null);
   const [rejectNote, setRejectNote] = useState('');
@@ -107,7 +90,6 @@ export function PaymentRequestsPanel({ requests }: { requests: AdminPaymentReque
           defaultLocale: result.defaultLocale ?? 'en',
           messages: result.messages ?? {},
         });
-        setLang(result.defaultLocale ?? 'en');
       } else {
         push('Request refused', 'success');
       }
@@ -194,6 +176,10 @@ export function PaymentRequestsPanel({ requests }: { requests: AdminPaymentReque
                     {row.attempts > 0 && ` · ${row.attempts} wrong ${row.attempts === 1 ? 'try' : 'tries'}`}
                   </p>
                 )}
+                {/* "Paid outside the app": a code you gave from "Give a code". */}
+                {row.status !== 'REJECTED' && row.reviewNote && (
+                  <p className="mt-1 text-xs text-slate-500">{row.reviewNote}</p>
+                )}
                 {row.status === 'REJECTED' && row.reviewNote && (
                   <p className="mt-1 text-xs text-red-700">Refused: {row.reviewNote}</p>
                 )}
@@ -225,109 +211,7 @@ export function PaymentRequestsPanel({ requests }: { requests: AdminPaymentReque
       </ul>
 
       {/* The code, once. There is no way back to this string. */}
-      <Modal
-        open={issued !== null}
-        title="Send this code to the shop"
-        tone="success"
-        size="md"
-        onClose={() => setIssued(null)}
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setIssued(null)}>
-              Done
-            </Button>
-            {issued && (
-              <a
-                href={`https://wa.me/91${issued.shopPhone}?text=${encodeURIComponent(
-                  issued.messages[lang] ?? '',
-                )}`}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#25D366] px-5 text-sm font-semibold text-white"
-              >
-                <WhatsAppIcon className="h-5 w-5" />
-                Send on WhatsApp
-              </a>
-            )}
-          </>
-        }
-      >
-        {issued && (
-          <>
-            <p className="text-center text-5xl font-bold tracking-[0.3em] tabular-nums text-slate-900">
-              {issued.code}
-            </p>
-            <p className="mt-2 text-center text-sm">
-              <strong>{issued.shopName}</strong>
-              {issued.ownerName && <> · {issued.ownerName}</>}
-              <br />
-              {issued.planName} · {issued.months === 12 ? '1 year' : `${issued.months} month(s)`}
-              {issued.renewsOn && <> · until {issued.renewsOn}</>}
-            </p>
-
-            {/* WHICH LANGUAGE TO SEND IN. The shop's own is preselected, but the
-                operator knows things the locale column does not — that this
-                shopkeeper reads Hindi, or that the number belongs to a son who
-                reads English. */}
-            <div
-              role="group"
-              aria-label="Message language"
-              className="mt-4 inline-flex rounded-xl bg-slate-100 p-1"
-            >
-              {LOCALES.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={lang === option}
-                  onClick={() => {
-                    setLang(option);
-                    setCopied(false);
-                  }}
-                  className={
-                    'rounded-lg px-3 py-1.5 text-sm font-semibold transition ' +
-                    (lang === option
-                      ? 'bg-card text-slate-900 shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900')
-                  }
-                >
-                  {LOCALE_LABELS[option]}
-                  {option === issued.defaultLocale && (
-                    <span className="ml-1 text-xs font-normal text-slate-400">(shop)</span>
-                  )}
-                </button>
-              ))}
-            </div>
-
-            {/* The exact text that will be sent, not a description of it. An
-                operator about to message a customer should be able to read it
-                first — and on a desktop where WhatsApp Web is not signed in,
-                copying it is the only way to send it at all. */}
-            <pre className="mt-2 max-h-56 overflow-y-auto whitespace-pre-wrap rounded-xl bg-sunk p-3 font-sans text-sm text-slate-700">
-              {issued.messages[lang]}
-            </pre>
-
-            <button
-              type="button"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(issued.messages[lang] ?? '');
-                  setCopied(true);
-                } catch {
-                  push('Could not copy — select the text instead', 'error');
-                }
-              }}
-              className="mt-2 text-sm font-semibold text-brand-700 underline"
-            >
-              {copied ? 'Copied' : 'Copy message'}
-            </button>
-
-            <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-amber-900">
-              This is the only time you will see the code. It is stored hashed, exactly like a
-              password, so nothing can read it back — send it before you close this.
-            </p>
-          </>
-        )}
-      </Modal>
+      <SendCodeModal issued={issued} onClose={() => setIssued(null)} />
 
       <Modal
         open={zoom !== null}
