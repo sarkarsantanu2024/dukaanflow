@@ -29,6 +29,11 @@ const checkoutSchema = z.object({
   customerArea: z.string().trim().min(1, 'Which area are you in?').max(60),
 });
 
+/** At a table nobody is asked which area they live in: they are sitting here. */
+const tableSchema = checkoutSchema.extend({
+  customerArea: z.string().trim().max(60),
+});
+
 export type CheckoutValues = z.infer<typeof checkoutSchema>;
 
 export type CheckoutSubmit = CheckoutValues & {
@@ -50,6 +55,7 @@ export function CheckoutSheet({
   terms,
   minBasketPaise = 0,
   remembered,
+  tableNo = null,
 }: {
   open: boolean;
   onClose: () => void;
@@ -81,13 +87,16 @@ export function CheckoutSheet({
   minBasketPaise?: number;
   /** What this phone gave last time, so nobody types it twice. */
   remembered?: Partial<CheckoutValues> | null;
+  /** Ordered from a restaurant table's QR: eat here, no delivery, no area. */
+  tableNo?: string | null;
 }) {
   const t = dict(locale);
+  const atTable = Boolean(tableNo);
   // A shop that cannot deliver starts and stays on pickup. Offering the choice
   // and then refusing it at the server would be a worse version of not
-  // offering it.
+  // offering it. A table order is never a delivery.
   const [orderType, setOrderType] = useState<'DELIVERY' | 'PICKUP'>(
-    deliveryEnabled ? 'DELIVERY' : 'PICKUP',
+    deliveryEnabled && !atTable ? 'DELIVERY' : 'PICKUP',
   );
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -151,7 +160,7 @@ export function CheckoutSheet({
     reset,
     formState: { errors },
   } = useForm<CheckoutValues>({
-    resolver: zodResolver(checkoutSchema),
+    resolver: zodResolver(atTable ? tableSchema : checkoutSchema),
     defaultValues: {
       customerName: remembered?.customerName ?? '',
       customerPhone: remembered?.customerPhone ?? '',
@@ -223,7 +232,7 @@ export function CheckoutSheet({
   const knowsCustomer = Boolean(
     remembered?.customerName?.trim() &&
       remembered?.customerPhone?.trim() &&
-      remembered?.customerArea?.trim() &&
+      (atTable || remembered?.customerArea?.trim()) &&
       (orderType !== 'DELIVERY' || remembered?.customerAddress?.trim()),
   );
   const showForm = editingDetails || !knowsCustomer;
@@ -293,7 +302,11 @@ export function CheckoutSheet({
           {/* A collection-only shop gets no chooser at all — not a disabled
               delivery button, which reads as something that might work later.
               One line saying where to come is the whole message. */}
-          {deliveryEnabled ? (
+          {atTable ? (
+            <p className="rounded-xl bg-brand-50 px-4 py-3 text-center text-base font-semibold text-brand-800">
+              🍽️ {t.eatHere} · {t.table} {tableNo}
+            </p>
+          ) : deliveryEnabled ? (
             <div className="grid grid-cols-2 gap-2" role="group" aria-label="Order type">
               {(['DELIVERY', 'PICKUP'] as const).map((option) => (
                 <button
@@ -357,11 +370,13 @@ export function CheckoutSheet({
                 <p className="truncate text-sm tabular-nums text-slate-600">
                   {remembered?.customerPhone}
                 </p>
-                <p className="mt-0.5 text-sm leading-snug text-slate-600">
-                  {orderType === 'DELIVERY' && remembered?.customerAddress
-                    ? `${remembered.customerAddress}, ${remembered?.customerArea}`
-                    : remembered?.customerArea}
-                </p>
+                {!atTable && (
+                  <p className="mt-0.5 text-sm leading-snug text-slate-600">
+                    {orderType === 'DELIVERY' && remembered?.customerAddress
+                      ? `${remembered.customerAddress}, ${remembered?.customerArea}`
+                      : remembered?.customerArea}
+                  </p>
+                )}
               </div>
               <button
                 type="button"
@@ -412,14 +427,16 @@ export function CheckoutSheet({
             />
           )}
 
-          <Input
-            label={t.area}
-            hint={t.required}
-            autoComplete="address-level3"
-            placeholder={t.areaPlaceholder}
-            error={errors.customerArea?.message}
-            {...register('customerArea')}
-          />
+          {!atTable && (
+            <Input
+              label={t.area}
+              hint={t.required}
+              autoComplete="address-level3"
+              placeholder={t.areaPlaceholder}
+              error={errors.customerArea?.message}
+              {...register('customerArea')}
+            />
+          )}
           </div>
 
           {/* Refused here rather than by the server after the form is filled

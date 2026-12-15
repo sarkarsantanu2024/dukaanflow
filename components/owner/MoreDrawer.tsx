@@ -16,7 +16,7 @@
  * opens its own page inside the Menu — see `OwnerMenu`.
  */
 
-import { AlertIcon, RupeeIcon, TruckIcon } from '@/components/ui/Icon';
+import { AlertIcon, QrIcon, RupeeIcon, TruckIcon } from '@/components/ui/Icon';
 import { AnnounceToggle } from './AnnounceToggle';
 import { deliverySummary } from './DeliveryCard';
 import { MenuGroup, MenuRow, StatusTag } from './MenuRow';
@@ -41,6 +41,8 @@ export type OwnerSettings = {
   deliveryFeePaise: number;
   freeDeliveryAbovePaise: number;
   minOrderPaise: number;
+  /** A restaurant or other sit-down shop, offered table QR codes. */
+  seatsCustomers?: boolean;
 };
 
 export type MenuPage = 'notice' | 'delivery' | 'photos';
@@ -102,6 +104,17 @@ export function MoreDrawer({
           subtitle={deliverySummary(locale, settings)}
           onClick={() => onOpenPage('delivery')}
           right={<StatusTag on={delivering}>{delivering ? dt.onWord : dt.offWord}</StatusTag>}
+        />
+      )}
+
+      {/* Dine-in: a QR for each table, so the order says which table. */}
+      {settings.seatsCustomers && (
+        <MenuRow
+          icon={QrIcon}
+          tone="sky"
+          title={m.tablesRow}
+          subtitle={m.tablesRowSub}
+          href={`/owner/${slug}/tables`}
         />
       )}
     </MenuGroup>

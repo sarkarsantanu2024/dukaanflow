@@ -55,6 +55,20 @@ type PushDictionary = {
   /** "3 days left" — the number is put in front of this. */
   trialEndingDays: string;
   trialEndingBody: string;
+
+  /** The owner's nightly "how did today go". */
+  dailyTitle: string;
+  dailyCash: string;
+  dailyUpi: string;
+  dailyKhata: string;
+  /** "3 orders" — the number goes in front. */
+  dailyOrders: string;
+  /** "2 still open" — orders taken today nobody has finished. */
+  dailyOpen: string;
+  /** Old credit paid back today. */
+  dailyCollected: string;
+  /** "Table 4" — the number goes after. */
+  table: string;
 };
 
 const DICTIONARIES: Record<Locale, PushDictionary> = {
@@ -80,6 +94,14 @@ const DICTIONARIES: Record<Locale, PushDictionary> = {
     trialEndingBody: 'Choose a plan in the app to carry on without a break.',
     revisedTitle: 'Your order has changed',
     revisedBody: 'did not have everything. New total:',
+    dailyTitle: "Today's sales",
+    dailyCash: 'Cash',
+    dailyUpi: 'UPI',
+    dailyKhata: 'Khata',
+    dailyOrders: 'orders',
+    dailyOpen: 'still open',
+    dailyCollected: 'Khata paid back',
+    table: 'Table',
   },
   bn: {
     newOrderTitle: 'নতুন অর্ডার',
@@ -103,6 +125,14 @@ const DICTIONARIES: Record<Locale, PushDictionary> = {
     trialEndingBody: 'কাজ না থামিয়ে চালিয়ে যেতে অ্যাপে একটা প্ল্যান নিন।',
     revisedTitle: 'অর্ডার বদলেছে',
     revisedBody: 'সব জিনিস ছিল না। নতুন মোট:',
+    dailyTitle: 'আজকের বিক্রি',
+    dailyCash: 'নগদ',
+    dailyUpi: 'UPI',
+    dailyKhata: 'খাতা',
+    dailyOrders: 'টা অর্ডার',
+    dailyOpen: 'টা বাকি',
+    dailyCollected: 'খাতার টাকা ফেরত',
+    table: 'টেবিল',
   },
   hi: {
     newOrderTitle: 'नया ऑर्डर',
@@ -126,6 +156,14 @@ const DICTIONARIES: Record<Locale, PushDictionary> = {
     trialEndingBody: 'बिना रुकावट चलाने के लिए ऐप में प्लान चुनिए।',
     revisedTitle: 'ऑर्डर बदल गया',
     revisedBody: 'सब सामान नहीं था। नया कुल:',
+    dailyTitle: 'आज की बिक्री',
+    dailyCash: 'नकद',
+    dailyUpi: 'UPI',
+    dailyKhata: 'खाता',
+    dailyOrders: 'ऑर्डर',
+    dailyOpen: 'बाकी',
+    dailyCollected: 'खाते का पैसा वापस',
+    table: 'टेबल',
   },
 };
 
@@ -145,14 +183,20 @@ export function newOrderNotification(input: {
   customerName: string;
   customerArea: string;
   orderType: 'DELIVERY' | 'PICKUP';
+  /** A restaurant table, or blank. Named first: it is where the food goes. */
+  tableNo?: string;
   totalAmountPaise: number;
 }): { title: string; body: string } {
   const t = pushDict(input.locale);
-  const who = [
-    input.customerName || null,
-    input.customerArea || null,
-    input.orderType === 'DELIVERY' ? t.newOrderDelivery : t.newOrderPickup,
-  ]
+  const who = (
+    input.tableNo
+      ? [`${t.table} ${input.tableNo}`, input.customerName || null]
+      : [
+          input.customerName || null,
+          input.customerArea || null,
+          input.orderType === 'DELIVERY' ? t.newOrderDelivery : t.newOrderPickup,
+        ]
+  )
     .filter(Boolean)
     .join(' · ');
 
@@ -207,6 +251,45 @@ export function orderRevisedNotification(input: {
     title: t.revisedTitle,
     body: `${input.shopName} ${t.revisedBody} ${plainPaise(input.totalAmountPaise)}`,
   };
+}
+
+/**
+ * The owner's nightly summary: the day's total in the title, how it came in
+ * underneath. Only the parts that are not zero are named, so a cash-only shop
+ * reads "Cash ₹2,400 · 6 orders", not a row of empty UPI and khata figures.
+ */
+export function dailySummaryNotification(input: {
+  locale: Locale;
+  totalPaise: number;
+  cashPaise: number;
+  upiPaise: number;
+  khataPaise: number;
+  /** Orders placed today, whatever became of them (cancelled ones excluded). */
+  orders: number;
+  /** Of those, the ones nobody has finished yet. */
+  openOrders: number;
+  khataCollectedPaise: number;
+}): { title: string; body: string } {
+  const t = pushDict(input.locale);
+  const parts = [
+    input.cashPaise > 0 ? `${t.dailyCash} ${plainPaise(input.cashPaise)}` : null,
+    input.upiPaise > 0 ? `${t.dailyUpi} ${plainPaise(input.upiPaise)}` : null,
+    input.khataPaise > 0 ? `${t.dailyKhata} ${plainPaise(input.khataPaise)}` : null,
+    input.orders > 0 ? `${input.orders} ${t.dailyOrders}` : null,
+    input.openOrders > 0 ? `${input.openOrders} ${t.dailyOpen}` : null,
+    input.khataCollectedPaise > 0
+      ? `${t.dailyCollected} ${plainPaise(input.khataCollectedPaise)}`
+      : null,
+  ].filter(Boolean);
+  return {
+    title: `${t.dailyTitle} · ${plainPaise(input.totalPaise)}`,
+    body: parts.join(' · '),
+  };
+}
+
+/** "Table 4" in the owner's language, for the new-order notification. */
+export function tableLabel(locale: Locale, tableNo: string): string {
+  return `${pushDict(locale).table} ${tableNo}`;
 }
 
 /**

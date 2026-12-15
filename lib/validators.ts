@@ -2,6 +2,7 @@ import { toAsciiDigits } from '@/lib/digits';
 import type { ShopType } from '@prisma/client';
 import { z } from 'zod';
 import { isStateCode } from './states';
+import { TABLE_NO_PATTERN } from './tables';
 import { MOST_PER_LINE, QUANTITY_DP, roundQuantity } from './units';
 
 /**
@@ -454,8 +455,20 @@ export const orderSchema = z
     customerName: z.string().trim().min(1, 'Please give your name').max(60),
     customerPhone: phoneSchema,
     customerAddress: z.string().trim().max(200).default(''),
-    customerArea: z.string().trim().min(1, 'Which area are you in?').max(60),
+    // Required below for everything except a table order — see the refine.
+    customerArea: z.string().trim().max(60).default(''),
     orderType: z.enum(['DELIVERY', 'PICKUP']),
+    /**
+     * The restaurant table this was ordered from, off the table's QR. A table
+     * order is eaten here: never a delivery, and nobody is asked for an area.
+     * See `lib/tables.ts`.
+     */
+    tableNo: z
+      .string()
+      .trim()
+      .regex(TABLE_NO_PATTERN, 'Unknown table')
+      .transform((value) => value.toUpperCase())
+      .optional(),
     items: z
       .array(z.object({ itemId: z.string().uuid(), quantity: quantitySchema }))
       .min(1, 'Add at least one item')
@@ -477,6 +490,14 @@ export const orderSchema = z
   .refine((value) => value.orderType !== 'DELIVERY' || value.customerAddress.length > 0, {
     message: 'Where should we deliver it?',
     path: ['customerAddress'],
+  })
+  .refine((value) => Boolean(value.tableNo) || value.customerArea.length > 0, {
+    message: 'Which area are you in?',
+    path: ['customerArea'],
+  })
+  .refine((value) => !value.tableNo || value.orderType === 'PICKUP', {
+    message: 'A table order is eaten here, not delivered.',
+    path: ['orderType'],
   });
 
 /**

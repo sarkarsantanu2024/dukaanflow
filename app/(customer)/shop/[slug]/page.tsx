@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
 import { StoreFront } from '@/components/customer/StoreFront';
+import { cleanTableNo } from '@/lib/tables';
 import { formatClockRange } from '@/lib/hours';
 import { liveNotice } from '@/lib/notice';
 import { SHOP_TYPE_LABELS } from '@/lib/validators';
@@ -13,7 +14,11 @@ import { entitlement, type Plan, type SubStatus } from '@/lib/plans';
 // rendered fresh. Reads go straight to Prisma — no API hop for GETs.
 export const dynamic = 'force-dynamic';
 
-type PageProps = { params: Promise<{ slug: string }> };
+type PageProps = {
+  params: Promise<{ slug: string }>;
+  /** `?table=4` — the QR on a restaurant table. See `lib/tables.ts`. */
+  searchParams?: Promise<{ table?: string | string[] }>;
+};
 
 async function loadShop(slug: string) {
   return prisma.shop.findUnique({
@@ -116,8 +121,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function ShopPage({ params }: PageProps) {
+export default async function ShopPage({ params, searchParams }: PageProps) {
   const { slug } = await params;
+  const tableNo = cleanTableNo((await searchParams)?.table);
   const shop = await loadShop(slug);
 
   if (!shop) notFound();
@@ -200,7 +206,7 @@ export default async function ShopPage({ params }: PageProps) {
   // second, different answer.
   return (
     <>
-      <StoreFront shop={{ ...summary, notice }} items={items} />
+      <StoreFront shop={{ ...summary, notice }} items={items} tableNo={tableNo} />
       {/* Outside the storefront, so it is the last thing on the page rather
           than another block inside the menu. */}
       {/* No spacer under it, by request (2 Oct): the bars fixed to the bottom

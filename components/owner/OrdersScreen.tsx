@@ -61,7 +61,11 @@ import {
 import { QRCodeCanvas } from 'qrcode.react';
 import { baseUrl, upiPayUrlWithAmount } from '@/lib/qr';
 import { ownerDict } from '@/lib/owner-i18n';
-import { LOCALES, type Locale } from '@/lib/i18n';
+import { dict, LOCALES, type Locale } from '@/lib/i18n';
+
+/** "Table" and "Eat here" in the owner's language, for a dine-in order's card. */
+const tableWord = (locale: Locale) => dict(locale).table;
+const eatHereWord = (locale: Locale) => dict(locale).eatHere;
 import { deliveryText, mapLink } from '@/lib/delivery-text';
 import { formatDistance } from '@/lib/delivery';
 import { isWaiting, WAITING_STATUSES, type OrderStatus } from '@/lib/order-status';
@@ -90,6 +94,8 @@ export type OwnerOrder = {
   /** Where a delivery goes, from the customer's GPS, and how far it is. */
   deliveryPoint?: { lat: number; lng: number; distanceM: number } | null;
   orderType: 'DELIVERY' | 'PICKUP';
+  /** The restaurant table it came from, or blank. See `lib/tables.ts`. */
+  tableNo?: string;
   status: OrderStatus;
   /** Goods plus delivery — what the customer owes. */
   totalAmountPaise: number;
@@ -1479,6 +1485,13 @@ export function OrdersScreen({
                   </label>
                 )}
                 <div className="min-w-0 flex-1">
+                  {/* A table order: the table is where the food goes, so it is
+                      the first and biggest thing on the card. */}
+                  {order.tableNo && (
+                    <p className="mb-1 inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2.5 py-1 text-base font-bold text-amber-900">
+                      🍽️ {tableWord(locale)} {order.tableNo}
+                    </p>
+                  )}
                   {/* Name and number on two lines: on one, a long name pushed the
                       number off the card and it read "980000…". */}
                   <p className="truncate font-semibold text-slate-900">{order.customerName || '—'}</p>
@@ -1505,7 +1518,12 @@ export function OrdersScreen({
                     </a>
                   )}
                   <p className="text-xs text-slate-500">
-                    {order.orderType === 'DELIVERY' ? t.delivery : t.pickup} ·{' '}
+                    {order.tableNo
+                      ? eatHereWord(locale)
+                      : order.orderType === 'DELIVERY'
+                        ? t.delivery
+                        : t.pickup}{' '}
+                    ·{' '}
                     {formatClock(order.createdAt)}
                     {!isToday(order.createdAt) &&
                       ` · ${formatDay(order.createdAt)}`}

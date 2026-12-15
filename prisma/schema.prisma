@@ -569,6 +569,10 @@ model Order {
   /// groups on.
   customerArea      String      @default("")
   orderType         OrderType   @default(DELIVERY)
+  /// The restaurant table it was ordered from ("4", "A2"), off the table's QR,
+  /// or blank. A table order is a PICKUP eaten on the premises — see
+  /// `lib/tables.ts`.
+  tableNo           String      @default("")
   // Immutable snapshot of what was ordered, at the price charged at that
   // moment, in PAISE — see the note on Sale.itemsJson about naming.
   // Reporting reads `totalAmountPaise`; it is never recomputed from this JSON.

@@ -79,6 +79,9 @@ type Dictionary = {
   required: string;
   delivery: string;
   pickup: string;
+  /** Dine-in at a restaurant table, ordered from the table's QR. */
+  eatHere: string;
+  table: string;
   placeOrder: string;
   /** The returning shopper's saved details, shown instead of the empty form. */
   orderingAs: string;
@@ -304,6 +307,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     required: 'required',
     delivery: 'Delivery',
     pickup: 'Pickup',
+    eatHere: 'Eat here',
+    table: 'Table',
     placeOrder: 'Place order',
     orderingAs: 'Ordering as',
     changeDetails: 'Change',
@@ -472,6 +477,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     required: 'আবশ্যক',
     delivery: 'ডেলিভারি',
     pickup: 'দোকান থেকে নেব',
+    eatHere: 'এখানে বসে খাব',
+    table: 'টেবিল',
     placeOrder: 'অর্ডার দিন',
     orderingAs: 'অর্ডার করছেন',
     changeDetails: 'বদলান',
@@ -641,6 +648,8 @@ export const DICTIONARIES: Record<Locale, Dictionary> = {
     required: 'आवश्यक',
     delivery: 'डिलीवरी',
     pickup: 'दुकान से लेंगे',
+    eatHere: 'यहीं खाएँगे',
+    table: 'टेबल',
     placeOrder: 'ऑर्डर करें',
     orderingAs: 'ऑर्डर कर रहे हैं',
     changeDetails: 'बदलें',

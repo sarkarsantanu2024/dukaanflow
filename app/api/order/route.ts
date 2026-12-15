@@ -60,6 +60,7 @@ export async function POST(request: Request) {
     customerAddress,
     customerArea,
     orderType,
+    tableNo,
     items,
     idempotencyKey,
     locale,
@@ -305,7 +306,9 @@ export async function POST(request: Request) {
   const onSale = await prisma.item.count({
     where: { shopId: shop.id, priced: true, inStock: true },
   });
-  const floorPaise = minBasketPaise(onSale);
+  // No floor at a restaurant table: one chai for somebody already sitting down
+  // is a good order, and there is nothing to pack or carry.
+  const floorPaise = tableNo ? 0 : minBasketPaise(onSale);
   const basketShort = basketShortfallPaise(floorPaise, goodsPaise);
 
   if (basketShort > 0) {
@@ -358,6 +361,7 @@ export async function POST(request: Request) {
         customerAddress,
         customerArea,
         orderType,
+        tableNo: tableNo ?? '',
         // Snapshot: prices here are what was quoted, regardless of later edits.
         //
         // The keys say `Paise` because nothing else can. This JSON is read back
@@ -473,6 +477,7 @@ export async function POST(request: Request) {
       customerName,
       customerArea,
       orderType,
+      tableNo: tableNo ?? '',
       totalAmountPaise: quote.totalPaise,
     });
     await sendPush(

@@ -100,6 +100,7 @@ export default async function OrdersPage({ params }: PageProps) {
       deliveryLng: true,
       deliveryDistanceM: true,
       orderType: true,
+      tableNo: true,
       status: true,
       totalAmountPaise: true,
       deliveryFeePaise: true,
@@ -152,6 +153,7 @@ export default async function OrdersPage({ params }: PageProps) {
         ? { lat: row.deliveryLat, lng: row.deliveryLng, distanceM: row.deliveryDistanceM ?? 0 }
         : null,
     orderType: row.orderType,
+    tableNo: row.tableNo,
     status: appStatus(row.status),
     totalAmountPaise: row.totalAmountPaise,
     deliveryFeePaise: row.deliveryFeePaise,

@@ -101,7 +101,16 @@ const SEARCH_LANG: Record<Locale, VoiceLang> = {
 
 const SEARCH_FROM = 15;
 
-export function StoreFront({ shop, items }: { shop: ShopSummary; items: CustomerItem[] }) {
+export function StoreFront({
+  shop,
+  items,
+  tableNo = null,
+}: {
+  shop: ShopSummary;
+  items: CustomerItem[];
+  /** Opened from a restaurant table's QR: the order is "eat here, table N". */
+  tableNo?: string | null;
+}) {
   const { push } = useToast();
   // Bengali first, and remembered per shopper after that. A customer who
   // scans a code at a Kolkata counter should not have to pick a language
@@ -286,8 +295,10 @@ export function StoreFront({ shop, items }: { shop: ShopSummary; items: Customer
    * at all.
    */
   const minBasket = useMemo(
-    () => minBasketPaise(items.filter((item) => item.inStock).length),
-    [items],
+    // No floor at a table: one chai for somebody already sitting down is a
+    // perfectly good order. The server applies the same exception.
+    () => (tableNo ? 0 : minBasketPaise(items.filter((item) => item.inStock).length)),
+    [items, tableNo],
   );
 
   const cartLines: CartLine[] = useMemo(
@@ -420,6 +431,7 @@ export function StoreFront({ shop, items }: { shop: ShopSummary; items: Customer
           customerAddress: values.customerAddress,
           customerArea: values.customerArea,
           orderType: values.orderType,
+          ...(tableNo ? { tableNo } : {}),
           ...(values.orderType === 'DELIVERY' && values.deliveryPoint
             ? { deliveryLat: values.deliveryPoint.lat, deliveryLng: values.deliveryPoint.lng }
             : {}),
@@ -454,7 +466,8 @@ export function StoreFront({ shop, items }: { shop: ShopSummary; items: Customer
           customerName: values.customerName,
           customerPhone: values.customerPhone,
           customerAddress: values.customerAddress,
-          customerArea: values.customerArea,
+          // A table order asks for no area; keep the one this phone already had.
+          customerArea: values.customerArea || remembered?.customerArea || '',
         };
         window.localStorage.setItem(CUSTOMER_STORAGE_KEY, JSON.stringify(keep));
         setRemembered(keep);
@@ -733,6 +746,7 @@ export function StoreFront({ shop, items }: { shop: ShopSummary; items: Customer
         terms={shop}
         minBasketPaise={minBasket}
         remembered={remembered}
+        tableNo={tableNo}
       />
 
       {placed && (

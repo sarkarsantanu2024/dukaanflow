@@ -16,6 +16,8 @@ const TEXT = {
     noticeEnded: 'Ended',
     deleteRow: 'Delete my shop',
     deleteRowSub: 'Remove the shop and all its data',
+    tablesRow: 'Table QR codes',
+    tablesRowSub: 'Print one for each table',
     deleteTitle: 'Delete my shop',
     deleteWarn:
       'This removes your shop page, every item, order, khata, customer and photo for ever. Customers will no longer be able to order. This cannot be undone.',
@@ -35,6 +37,8 @@ const TEXT = {
     noticeEnded: 'শেষ হয়ে গেছে',
     deleteRow: 'আমার দোকান মুছে দিন',
     deleteRowSub: 'দোকান আর তার সব তথ্য মুছে যাবে',
+    tablesRow: 'টেবিলের QR কোড',
+    tablesRowSub: 'প্রতিটা টেবিলের জন্য একটা প্রিন্ট করুন',
     deleteTitle: 'আমার দোকান মুছে দিন',
     deleteWarn:
       'আপনার দোকানের পাতা, সব জিনিস, অর্ডার, খাতা, খদ্দের আর ছবি চিরকালের মতো মুছে যাবে। খদ্দেররা আর অর্ডার দিতে পারবেন না। এটা আর ফেরানো যাবে না।',
@@ -54,6 +58,8 @@ const TEXT = {
     noticeEnded: 'ख़त्म हो गई',
     deleteRow: 'मेरी दुकान हटाएँ',
     deleteRowSub: 'दुकान और उसका सारा डेटा हट जाएगा',
+    tablesRow: 'टेबल के QR कोड',
+    tablesRowSub: 'हर टेबल के लिए एक प्रिंट कीजिए',
     deleteTitle: 'मेरी दुकान हटाएँ',
     deleteWarn:
       'आपकी दुकान का पेज, सारे सामान, ऑर्डर, खाता, ग्राहक और फ़ोटो हमेशा के लिए हट जाएँगे। ग्राहक फिर ऑर्डर नहीं दे पाएँगे। यह वापस नहीं होगा।',

@@ -12,6 +12,7 @@ import type { RoadblockState } from '@/components/owner/SubscriptionRoadblock';
 import { dateInputValue } from './notice';
 import { formatDay } from './time';
 import { BRAND_NAME } from './brand';
+import { seatsCustomers } from './tables';
 
 /**
  * Everything the three owner screens share: the access check, the shop, and
@@ -160,6 +161,7 @@ export async function loadOwnerShop(slug: string) {
     deliveryFeePaise: shop.deliveryFeePaise,
     freeDeliveryAbovePaise: shop.freeDeliveryAbovePaise,
     minOrderPaise: shop.minOrderPaise,
+    seatsCustomers: seatsCustomers(shop.type),
   };
 
   return {
