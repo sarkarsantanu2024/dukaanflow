@@ -69,6 +69,13 @@ type PushDictionary = {
   dailyCollected: string;
   /** "Table 4" — the number goes after. */
   table: string;
+  /** Morning list of what is running out. */
+  lowStockTitle: string;
+  /** "and 4 more" — the number goes in the middle. */
+  lowStockMore: string;
+  /** Weekly nudge to chase what is owed. {n} customers, {amount}. */
+  khataNudgeTitle: string;
+  khataNudgeBody: string;
 };
 
 const DICTIONARIES: Record<Locale, PushDictionary> = {
@@ -102,6 +109,10 @@ const DICTIONARIES: Record<Locale, PushDictionary> = {
     dailyOpen: 'still open',
     dailyCollected: 'Khata paid back',
     table: 'Table',
+    lowStockTitle: 'Buy today',
+    lowStockMore: 'more',
+    khataNudgeTitle: '{n} customers owe {amount}',
+    khataNudgeBody: 'Tap to send them a WhatsApp reminder.',
   },
   bn: {
     newOrderTitle: 'নতুন অর্ডার',
@@ -133,6 +144,10 @@ const DICTIONARIES: Record<Locale, PushDictionary> = {
     dailyOpen: 'টা বাকি',
     dailyCollected: 'খাতার টাকা ফেরত',
     table: 'টেবিল',
+    lowStockTitle: 'আজ কিনতে হবে',
+    lowStockMore: 'আরও',
+    khataNudgeTitle: '{n} জন খদ্দেরের কাছে পাওনা {amount}',
+    khataNudgeBody: 'ছুঁয়ে WhatsApp-এ মনে করিয়ে দিন।',
   },
   hi: {
     newOrderTitle: 'नया ऑर्डर',
@@ -164,6 +179,10 @@ const DICTIONARIES: Record<Locale, PushDictionary> = {
     dailyOpen: 'बाकी',
     dailyCollected: 'खाते का पैसा वापस',
     table: 'टेबल',
+    lowStockTitle: 'आज खरीदना है',
+    lowStockMore: 'और',
+    khataNudgeTitle: '{n} ग्राहकों पर {amount} बाकी',
+    khataNudgeBody: 'छूकर WhatsApp पर याद दिलाइए।',
   },
 };
 
@@ -284,6 +303,34 @@ export function dailySummaryNotification(input: {
   return {
     title: `${t.dailyTitle} · ${plainPaise(input.totalPaise)}`,
     body: parts.join(' · '),
+  };
+}
+
+/**
+ * The owner's morning list: "Buy today: Mustard oil, Dal, Milk and 4 more".
+ * Names arrive already in the owner's language.
+ */
+export function lowStockNotification(input: { locale: Locale; names: string[] }): { title: string; body: string } {
+  const t = pushDict(input.locale);
+  const SHOWN = 6;
+  const shown = input.names.slice(0, SHOWN).join(', ');
+  const extra = input.names.length - SHOWN;
+  return {
+    title: t.lowStockTitle,
+    body: extra > 0 ? `${shown} · +${extra} ${t.lowStockMore}` : shown,
+  };
+}
+
+/** The weekly "6 customers owe ₹8,400 — send reminders?". */
+export function khataNudgeNotification(input: {
+  locale: Locale;
+  customers: number;
+  owedPaise: number;
+}): { title: string; body: string } {
+  const t = pushDict(input.locale);
+  return {
+    title: t.khataNudgeTitle.replace('{n}', String(input.customers)).replace('{amount}', plainPaise(input.owedPaise)),
+    body: t.khataNudgeBody,
   };
 }
 

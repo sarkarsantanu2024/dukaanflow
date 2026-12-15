@@ -1,3 +1,4 @@
+import { sortByCategory } from '@/lib/category-order';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
@@ -206,7 +207,7 @@ export default async function ShopPage({ params, searchParams }: PageProps) {
   // second, different answer.
   return (
     <>
-      <StoreFront shop={{ ...summary, notice }} items={items} tableNo={tableNo} />
+      <StoreFront shop={{ ...summary, notice }} items={sortByCategory(items)} tableNo={tableNo} />
       {/* Outside the storefront, so it is the last thing on the page rather
           than another block inside the menu. */}
       {/* No spacer under it, by request (2 Oct): the bars fixed to the bottom

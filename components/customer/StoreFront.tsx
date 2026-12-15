@@ -1,5 +1,6 @@
 'use client';
 
+import { compareCategories } from '@/lib/category-order';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { rememberMyOrder } from '@/lib/my-orders';
 import clsx from 'clsx';
@@ -217,7 +218,7 @@ export function StoreFront({
   }
 
   const categories = useMemo(
-    () => Array.from(new Set(items.map((item) => item.category).filter(Boolean))).sort(),
+    () => Array.from(new Set(items.map((item) => item.category).filter(Boolean))).sort(compareCategories),
     [items],
   );
 

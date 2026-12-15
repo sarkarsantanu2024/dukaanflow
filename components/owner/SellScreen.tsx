@@ -19,6 +19,7 @@
  * amount, or the khata.
  */
 
+import { compareCategories } from '@/lib/category-order';
 import { toAsciiDigits } from '@/lib/digits';
 import Link from 'next/link';
 import { PlusIcon, SearchIcon } from '@/components/ui/Icon';
@@ -200,7 +201,7 @@ export function SellScreen({
   );
 
   const categories = useMemo(
-    () => Array.from(new Set(sellable.map((item) => item.category).filter(Boolean))).sort(),
+    () => Array.from(new Set(sellable.map((item) => item.category).filter(Boolean))).sort(compareCategories),
     [sellable],
   );
 

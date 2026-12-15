@@ -1,5 +1,6 @@
 'use client';
 
+import { compareCategories } from '@/lib/category-order';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import clsx from 'clsx';
@@ -462,7 +463,7 @@ export function ItemsManager({
   const unpricedCount = useMemo(() => items.filter((item) => !item.priced).length, [items]);
 
   const categories = useMemo(
-    () => Array.from(new Set(items.map((item) => item.category).filter(Boolean))).sort(),
+    () => Array.from(new Set(items.map((item) => item.category).filter(Boolean))).sort(compareCategories),
     [items],
   );
 
@@ -516,7 +517,7 @@ export function ItemsManager({
     const owned = ownedNames(items);
 
     return [...byCategory.entries()]
-      .sort(([a], [b]) => a.localeCompare(b))
+      .sort(([a], [b]) => compareCategories(a, b))
       .map(([key, groupItems]) => ({
         key,
         label: key ? translateCategory(key, locale) : t.categoryNone,

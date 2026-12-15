@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
+import { sortByCategory } from '@/lib/category-order';
 import { loadOwnerShop } from '@/lib/owner-page';
 import { OwnerShell } from '@/components/owner/OwnerShell';
 import { SellScreen } from '@/components/owner/SellScreen';
@@ -112,7 +113,7 @@ export default async function SellPage({ params }: PageProps) {
         shopName={shop.name}
         upiId={shop.upiId}
         upiQrData={shop.upiQrData}
-        items={items}
+        items={sortByCategory(items)}
         locale={locale}
         customers={customers}
         staff={Boolean(staff)}
