@@ -252,6 +252,10 @@ model Shop {
   /// WhatsApp's own contact picker instead.
   labourPhone String @default("")
 
+  /// The shop's GST number (15 characters), or blank. When set, every bill
+  /// prints it and is headed "Tax Invoice". Set by the owner from the Menu.
+  gstin String @default("")
+
   ownerName      String @default("")
   /// Storefront and owner photos, held as resized data URLs. Not a blob store:
   /// one ~100 KB image per shop keeps Halkhata deployable with nothing but a
@@ -323,6 +327,7 @@ model Shop {
   paymentRequests PaymentRequest[]
   cashDays        CashDay[]
   staff           StaffMember[]
+  expenses        Expense[]
 
   @@index([active])
   @@index([subscriptionStatus])
@@ -1039,4 +1044,26 @@ model StaffMember {
   createdAt DateTime @default(now())
 
   @@index([shopId])
+}
+
+/// Money going OUT of the shop: stock bought, rent, electricity, wages.
+///
+/// What the owner types so the app can answer the question every shopkeeper
+/// asks, "how much did I actually make this month?": sales in the month less
+/// what was spent. See `lib/expenses.ts`.
+model Expense {
+  id          String   @id @default(uuid()) @db.Uuid
+  shopId      String   @db.Uuid
+  shop        Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  /// PAISE.
+  amountPaise Int
+  /// STOCK, RENT, ELECTRICITY, WAGES, TRANSPORT or OTHER. See `EXPENSE_KINDS`.
+  kind        String
+  note        String   @default("")
+  /// When the money went out. Midday of the day the owner picked, so it falls
+  /// inside that day on the shop's clock.
+  spentAt     DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  @@index([shopId, spentAt])
 }

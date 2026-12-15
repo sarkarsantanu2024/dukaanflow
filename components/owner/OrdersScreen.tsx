@@ -336,7 +336,10 @@ export function OrdersScreen({
   upiQrData,
   labourPhone,
   staff = false,
+  gstin = '',
 }: {
+  /** The shop's GST number, printed on its bills when set. */
+  gstin?: string;
   /**
    * A counter helper: they finish orders for cash or UPI, but cannot put one
    * on the khata, cut it down or cancel it, and do not see the takings.
@@ -411,6 +414,7 @@ export function OrdersScreen({
     const paid = order.status === 'COMPLETED' && ['CASH', 'UPI', 'KHATA'].includes(order.paymentMode);
     return {
       shopName,
+      ...(gstin ? { gstin } : {}),
       ...(paid ? { paymentMode: order.paymentMode as 'CASH' | 'UPI' | 'KHATA' } : {}),
       lines: order.lines.map((line) => ({
         name: lineName(line, readerOf(order)),

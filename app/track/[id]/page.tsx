@@ -102,7 +102,7 @@ export default async function TrackPage({ params }: PageProps) {
           paymentMode: true,
           itemsJson: true,
           customerName: true,
-          shop: { select: { name: true, slug: true } },
+          shop: { select: { name: true, slug: true, gstin: true } },
         },
       })
     : null;
@@ -128,6 +128,7 @@ export default async function TrackPage({ params }: PageProps) {
             customerName: order.customerName,
             shopName: order.shop.name,
             shopSlug: order.shop.slug,
+            gstin: order.shop.gstin,
             lines: toLines(order.itemsJson),
           }
         }

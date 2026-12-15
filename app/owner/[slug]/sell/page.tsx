@@ -113,6 +113,7 @@ export default async function SellPage({ params }: PageProps) {
         shopName={shop.name}
         upiId={shop.upiId}
         upiQrData={shop.upiQrData}
+        gstin={shop.gstin}
         items={sortByCategory(items)}
         locale={locale}
         customers={customers}

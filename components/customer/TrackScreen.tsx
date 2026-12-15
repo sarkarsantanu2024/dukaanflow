@@ -57,6 +57,8 @@ export type TrackedOrder = {
   customerName: string;
   shopName: string;
   shopSlug: string;
+  /** The shop's GST number, or blank; printed on the bill when set. */
+  gstin?: string;
   lines: {
     name: string;
     nameBn: string;
@@ -221,6 +223,7 @@ export function TrackScreen({ order, orderId }: { order: TrackedOrder | null; or
       await downloadBillPdf(
         {
           shopName: order.shopName,
+          ...(order.gstin ? { gstin: order.gstin } : {}),
           lines: order.lines.map((line) => ({
             name: lineName(line, locale),
             unit: line.unit,

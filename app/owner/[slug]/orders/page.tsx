@@ -186,6 +186,7 @@ export default async function OrdersPage({ params }: PageProps) {
         locale={locale}
         upiId={shop.upiId}
         upiQrData={shop.upiQrData}
+        gstin={shop.gstin}
         labourPhone={shop.labourPhone}
         staff={Boolean(staff)}
       />

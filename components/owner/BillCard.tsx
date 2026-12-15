@@ -25,12 +25,15 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
-import { PdfIcon, PencilIcon, WhatsAppIcon } from '@/components/ui/Icon';
+import { PdfIcon, PencilIcon, PrinterIcon, WhatsAppIcon } from '@/components/ui/Icon';
 import { toAsciiDigits } from '@/lib/digits';
 import { billPdfBlob, downloadBillPdf, lineDetail, type Bill } from '@/lib/bill-pdf';
 import { isValidMobile } from '@/lib/validators';
 import { toWhatsAppNumber } from '@/lib/whatsapp';
 import { formatPaise } from '@/lib/money';
+import { canPrintBluetooth, printBill, PrinterError } from '@/lib/bt-printer';
+import { printText } from '@/lib/print-text';
+import type { Locale } from '@/lib/i18n';
 import type { OwnerDictionary } from '@/lib/owner-i18n';
 
 export type BillCustomer = { name: string; phone: string; area: string };
@@ -83,6 +86,12 @@ export function BillCard({
     }
   }, []);
 
+  /** A Bluetooth receipt printer can be reached from this browser. */
+  const [canPrint, setCanPrint] = useState(false);
+  const [printing, setPrinting] = useState(false);
+  useEffect(() => setCanPrint(canPrintBluetooth()), []);
+  const p = printText((t.customerWords.unitLocale ?? 'en') as Locale);
+
   const labels = {
     bill: t.billDoc,
     total: t.billTotal,
@@ -98,7 +107,8 @@ export function BillCard({
   /** The whole bill as a WhatsApp message, in the owner's language. */
   const text = [
     bill.shopName,
-    `${t.billDoc} · ${bill.at.toLocaleString()}`,
+    ...(bill.gstin ? [`GSTIN: ${bill.gstin}`] : []),
+    `${bill.gstin ? 'Tax Invoice' : t.billDoc} · ${bill.at.toLocaleString()}`,
     name.trim(),
     '',
     ...bill.lines.map((line) => {
@@ -202,6 +212,33 @@ export function BillCard({
     }
   }
 
+  /** The bill on the Bluetooth receipt printer. No phone number needed. */
+  async function print() {
+    setPrinting(true);
+    try {
+      await printBill(withName, labels);
+      onSent(p.printed);
+    } catch (error) {
+      const kind = error instanceof PrinterError ? error.kind : 'failed';
+      if (kind === 'cancelled') return;
+      onError(kind === 'unsupported' ? p.unsupported : p.failed);
+    } finally {
+      setPrinting(false);
+    }
+  }
+
+  const printButton = canPrint ? (
+    <button
+      type="button"
+      onClick={() => void print()}
+      disabled={printing}
+      className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-card px-3 text-sm font-semibold text-slate-700 transition hover:bg-sunk disabled:opacity-50"
+    >
+      <PrinterIcon className="h-5 w-5 shrink-0" />
+      {p.print}
+    </button>
+  ) : null;
+
   if (step === 'who') {
     return (
       <Modal
@@ -270,6 +307,8 @@ export function BillCard({
               </div>
             </div>
           )}
+          {/* A printed receipt needs no number: a walk-in can have one. */}
+          {printButton}
           {/* Enter on a phone keyboard moves on, as the button does. */}
           <button type="submit" hidden aria-hidden tabIndex={-1} />
         </form>
@@ -337,6 +376,7 @@ export function BillCard({
           {t.billPdfShare}
         </button>
       </div>
+      {printButton && <div className="mt-2">{printButton}</div>}
     </Modal>
   );
 }

@@ -16,7 +16,9 @@
  * opens its own page inside the Menu — see `OwnerMenu`.
  */
 
-import { AlertIcon, QrIcon, RupeeIcon, TruckIcon, UsersIcon } from '@/components/ui/Icon';
+import { AlertIcon, ChartIcon, PdfIcon, QrIcon, RupeeIcon, TruckIcon, UsersIcon } from '@/components/ui/Icon';
+import { expenseText } from '@/lib/expense-text';
+import { gstText } from '@/lib/gst';
 import { staffText } from '@/lib/staff-text';
 import { AnnounceToggle } from './AnnounceToggle';
 import { deliverySummary } from './DeliveryCard';
@@ -44,9 +46,11 @@ export type OwnerSettings = {
   minOrderPaise: number;
   /** A restaurant or other sit-down shop, offered table QR codes. */
   seatsCustomers?: boolean;
+  /** The shop's GST number, or blank. */
+  gstin?: string;
 };
 
-export type MenuPage = 'notice' | 'delivery' | 'photos' | 'staff';
+export type MenuPage = 'notice' | 'delivery' | 'photos' | 'staff' | 'gst';
 
 export function MoreDrawer({
   slug,
@@ -77,6 +81,24 @@ export function MoreDrawer({
           of a trial or a limit, so a shop comfortably inside its plan still
           needs a route to the payment screen. */}
       <MenuRow icon={RupeeIcon} tone="green" title={t.renewOpen} href={`/owner/${slug}/renew`} />
+
+      {/* Money going out, and what the month comes to. */}
+      <MenuRow
+        icon={ChartIcon}
+        tone="green"
+        title={expenseText(locale).row}
+        subtitle={expenseText(locale).rowSub}
+        href={`/owner/${slug}/expenses`}
+      />
+
+      {/* The GST number, which turns every bill into a tax invoice. */}
+      <MenuRow
+        icon={PdfIcon}
+        tone="green"
+        title={gstText(locale).row}
+        subtitle={settings.gstin || gstText(locale).rowOff}
+        onClick={() => onOpenPage('gst')}
+      />
 
       <AnnounceToggle slug={slug} locale={locale} />
 

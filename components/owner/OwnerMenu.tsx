@@ -35,6 +35,8 @@ import {
 } from '@/components/ui/Icon';
 import { DeleteShopCard } from './DeleteShopCard';
 import { StaffCard } from './StaffCard';
+import { GstCard } from './GstCard';
+import { gstText } from '@/lib/gst';
 import { staffText } from '@/lib/staff-text';
 import { Spinner } from '@/components/ui/Spinner';
 import { MoreDrawer, type MenuPage, type OwnerSettings } from './MoreDrawer';
@@ -128,7 +130,9 @@ export function OwnerMenu({
             ? m.deleteTitle
             : page === 'staff'
               ? staffText(locale).title
-              : t.appMenuTitle;
+              : page === 'gst'
+                ? gstText(locale).title
+                : t.appMenuTitle;
 
   if (staffName) {
     const s = staffText(locale);
@@ -234,6 +238,7 @@ export function OwnerMenu({
           {page === 'photos' && <OwnerPhotos slug={slug} locale={locale} />}
           {page === 'delete' && <DeleteShopCard slug={slug} locale={locale} />}
           {page === 'staff' && <StaffCard slug={slug} locale={locale} />}
+          {page === 'gst' && <GstCard slug={slug} locale={locale} gstin={settings.gstin ?? ''} />}
         </div>
       ) : (
         <div className="space-y-6">

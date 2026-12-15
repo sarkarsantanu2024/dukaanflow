@@ -103,9 +103,12 @@ export function SellScreen({
   locale,
   customers,
   staff = false,
+  gstin = '',
 }: {
   slug: string;
   shopName: string;
+  /** The shop's GST number, printed on its bills when set. */
+  gstin?: string;
   upiId: string;
   upiQrData: string;
   items: SellItem[];
@@ -434,6 +437,7 @@ export function SellScreen({
        */
       setLastBill({
         shopName,
+        ...(gstin ? { gstin } : {}),
         lines: [
           ...lines.map((line) => ({
             name: itemName(line.item, locale),

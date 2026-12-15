@@ -58,6 +58,8 @@ export async function loadOwnerShop(slug: string, options: { allowStaff?: boolea
         address: true,
         upiId: true,
         upiQrData: true,
+        // Printed on bills, and set from the Menu.
+        gstin: true,
         labourPhone: true,
         ownerImageData: true,
         locale: true,
@@ -173,6 +175,7 @@ export async function loadOwnerShop(slug: string, options: { allowStaff?: boolea
     freeDeliveryAbovePaise: shop.freeDeliveryAbovePaise,
     minOrderPaise: shop.minOrderPaise,
     seatsCustomers: seatsCustomers(shop.type),
+    gstin: shop.gstin,
   };
 
   return {

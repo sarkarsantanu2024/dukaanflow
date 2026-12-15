@@ -50,6 +50,13 @@ export type Bill = {
   paymentMode?: 'CASH' | 'UPI' | 'KHATA';
   at: Date;
   customerName?: string;
+  /**
+   * The shop's GST number. When there is one the sheet is headed "Tax
+   * Invoice" and carries the number under the shop's name — what a
+   * registered buyer needs to claim the tax back. Prices in this app are
+   * what the customer pays, tax included, so no tax is added on top.
+   */
+  gstin?: string;
 };
 
 /** The words on the sheet, so the bill speaks the owner's language. */
@@ -117,24 +124,46 @@ export async function downloadBillPdf(
  * and go into WhatsApp with the message rather than only into Downloads.
  */
 export async function billPdfBlob(bill: Bill, labels: BillLabels): Promise<Blob> {
+  const canvas = drawBill(bill, labels);
+  const height = canvas.height;
+  const { jsPDF } = await import('jspdf');
+  // THE ORIENTATION IS STATED, NOT LEFT TO jsPDF. Its default is portrait, and
+  // given a page wider than tall it swaps the two sides to make one — so a
+  // short bill (one or two lines is 720 × ~550) came out 550 wide with the
+  // image cut off down the right, and every price was in the part cut off.
+  const doc = new jsPDF({
+    unit: 'px',
+    format: [WIDTH, height],
+    orientation: WIDTH > height ? 'landscape' : 'portrait',
+  });
+  doc.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, WIDTH, height);
+  return doc.output('blob');
+}
+
+/**
+ * The bill drawn onto a white canvas, `width` pixels wide. The PDF uses the
+ * default; the receipt printer asks for a narrower one, so the same 28px
+ * letters fill more of a 58 mm roll.
+ */
+export function drawBill(bill: Bill, labels: BillLabels, width: number = WIDTH): HTMLCanvasElement {
   // Height is worked out from the line count rather than fixed, so a two-item
   // bill is not three-quarters white space and a twenty-item one does not run
   // off the bottom.
   const rowHeight = (line: BillLine) =>
     ROW + (lineDetail(line, labels.unitLocale) ? DETAIL_ROW : 0) + (line.note ? NOTE_ROW : 0) + GAP;
-  const height = PAD * 2 + 210 + bill.lines.reduce((sum, line) => sum + rowHeight(line), 0) + 190;
+  const height = PAD * 2 + 210 + (bill.gstin ? 36 : 0) + bill.lines.reduce((sum, line) => sum + rowHeight(line), 0) + 190;
 
   const canvas = document.createElement('canvas');
-  canvas.width = WIDTH;
+  canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('no canvas');
 
   ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, WIDTH, height);
+  ctx.fillRect(0, 0, width, height);
   ctx.textBaseline = 'top';
 
-  const right = WIDTH - PAD;
+  const right = width - PAD;
   let y = PAD;
 
   // The shop's own name is the biggest thing on the bill — it is what tells the
@@ -146,7 +175,12 @@ export async function billPdfBlob(bill: Bill, labels: BillLabels): Promise<Blob>
 
   ctx.fillStyle = '#64748b';
   ctx.font = '24px system-ui, sans-serif';
-  ctx.fillText(`${labels.bill} · ${bill.at.toLocaleString()}`, PAD, y);
+  if (bill.gstin) {
+    ctx.fillText(`GSTIN: ${bill.gstin}`, PAD, y);
+    y += 36;
+  }
+  const heading = bill.gstin ? 'Tax Invoice' : labels.bill;
+  ctx.fillText(`${heading} · ${bill.at.toLocaleString()}`, PAD, y);
   y += 36;
 
   if (bill.customerName) {
@@ -212,19 +246,7 @@ export async function billPdfBlob(bill: Bill, labels: BillLabels): Promise<Blob>
   ctx.fillStyle = '#cbd5e1';
   ctx.font = '20px system-ui, sans-serif';
   ctx.fillText(labels.credit, PAD, y);
-
-  const { jsPDF } = await import('jspdf');
-  // THE ORIENTATION IS STATED, NOT LEFT TO jsPDF. Its default is portrait, and
-  // given a page wider than tall it swaps the two sides to make one — so a
-  // short bill (one or two lines is 720 × ~550) came out 550 wide with the
-  // image cut off down the right, and every price was in the part cut off.
-  const doc = new jsPDF({
-    unit: 'px',
-    format: [WIDTH, height],
-    orientation: WIDTH > height ? 'landscape' : 'portrait',
-  });
-  doc.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, WIDTH, height);
-  return doc.output('blob');
+  return canvas;
 }
 
 function rule(ctx: CanvasRenderingContext2D, y: number, right: number) {
