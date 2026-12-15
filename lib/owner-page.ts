@@ -69,6 +69,9 @@ export async function loadOwnerShop(slug: string) {
         noticeTo: true,
         // The terms the shop trades on, which the shopkeeper sets themselves.
         deliveryEnabled: true,
+        ownerDeliveryOn: true,
+        shopLat: true,
+        shopLng: true,
         deliveryFeePaise: true,
         freeDeliveryAbovePaise: true,
         minOrderPaise: true,
@@ -152,6 +155,8 @@ export async function loadOwnerShop(slug: string) {
     noticeFrom: dateInputValue(shop.noticeFrom),
     noticeTo: dateInputValue(shop.noticeTo),
     deliveryEnabled: shop.deliveryEnabled,
+    ownerDeliveryOn: shop.ownerDeliveryOn,
+    hasShopLocation: shop.shopLat !== null && shop.shopLng !== null,
     deliveryFeePaise: shop.deliveryFeePaise,
     freeDeliveryAbovePaise: shop.freeDeliveryAbovePaise,
     minOrderPaise: shop.minOrderPaise,

@@ -50,6 +50,10 @@ export type ShopSummary = {
   ownerImageData: string;
   /** Off means collection only — the checkout never offers delivery. */
   deliveryEnabled: boolean;
+  /** The owner's own delivery switch, and the shop's location for the 2 km check. */
+  ownerDeliveryOn: boolean;
+  shopLat: number | null;
+  shopLng: number | null;
   /**
    * What delivery costs and the smallest order the shop will send, in PAISE.
    * All zero means free delivery with no minimum, which is what a shop that has

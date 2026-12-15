@@ -166,6 +166,16 @@ model Shop {
   /// storefront never shows the option and the order route refuses it.
   deliveryEnabled Boolean @default(true)
 
+  /// The OWNER's delivery switch, beside the operator's `deliveryEnabled`.
+  /// Delivery is offered only when both are on and the shop's location is
+  /// saved. Off by default: no shop starts delivering until its owner says so,
+  /// and they can switch it off any moment the delivery boy is out.
+  ownerDeliveryOn Boolean @default(false)
+  /// Where the shop stands, from the owner's phone GPS, for the delivery
+  /// radius (`DELIVERY_RADIUS_M` in lib/delivery.ts). Null until saved.
+  shopLat         Float?
+  shopLng         Float?
+
   /// What the shop charges to send an order out, in PAISE. Zero means free
   /// delivery, which is what nearly every kirana does inside its own para and
   /// therefore the default.
@@ -240,7 +250,7 @@ model Shop {
   /// can forward the round to him in one tap instead of dictating four
   /// addresses at six in the evening. Blank means the send button opens
   /// WhatsApp's own contact picker instead.
-  labourPhone    String @default("")
+  labourPhone String @default("")
 
   ownerName      String @default("")
   /// Storefront and owner photos, held as resized data URLs. Not a blob store:
@@ -277,13 +287,13 @@ model Shop {
   /// PAISE, unlike `PlanSpec.price` which is whole rupees: a negotiated figure
   /// is exactly the kind that turns out to be ₹174.50, and the plan ladder's
   /// round numbers are a property of the ladder rather than of money.
-  customPricePaise   Int?
+  customPricePaise Int?
   /// What this shop may hold. Null falls back to the standard plan's limit.
-  customItemLimit    Int?
+  customItemLimit  Int?
   /// What the owner sees this called. Blank shows the standard plan's name.
-  customPlanName     String    @default("")
+  customPlanName   String    @default("")
   /// When this shop first listed an item — the activation metric.
-  activatedAt        DateTime?
+  activatedAt      DateTime?
 
   /// The trial end this shop has already been told about.
   ///
@@ -296,7 +306,7 @@ model Shop {
   ///
   /// Null means nothing has been sent, which is every shop until its first
   /// trial actually runs out.
-  trialEndNoticedAt  DateTime?
+  trialEndNoticedAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -457,7 +467,7 @@ model CashDay {
   day    String
 
   /// What was in the drawer before the shop opened, in PAISE.
-  openingPaise Int @default(0)
+  openingPaise Int  @default(0)
   /// What was counted at closing, in PAISE, or null while nobody has counted.
   countedPaise Int?
 
@@ -471,13 +481,13 @@ model CashDay {
 }
 
 model Item {
-  id         String   @id @default(uuid()) @db.Uuid
-  shopId     String   @db.Uuid
+  id         String  @id @default(uuid()) @db.Uuid
+  shopId     String  @db.Uuid
   // `name` is the primary name and always set — it is what a customer sees
   // when their own language is blank. The other two are optional overrides.
   name       String
-  nameBn     String   @default("")
-  nameHi     String   @default("")
+  nameBn     String  @default("")
+  nameHi     String  @default("")
   pricePaise Int
   /**
    * Has a human actually chosen this price?
@@ -491,36 +501,31 @@ model Item {
    * item goes on sale. One rupee chosen and one rupee never touched are
    * different facts, and only a separate column can tell them apart.
    */
-  priced     Boolean  @default(false)
-  unit       String   @default("")
-  category   String   @default("")
-  inStock    Boolean  @default(true)
+  priced     Boolean @default(false)
+  unit       String  @default("")
+  category   String  @default("")
+  inStock    Boolean @default(true)
 
   /**
    * How many are left, or NULL for "nobody is counting".
-   *
    * NULL is the default and stays the honest one for most of a kirana's list.
    * Rice comes out of a sack, sugar off a scale, and a shopkeeper weighing to
    * order does not have a number of kilos to type in each morning — asking for
    * one would get a wrong number typed once and never touched again, which is
    * worse than no number at all. Those items keep `inStock` as their only
    * answer, exactly as before.
-   *
    * A number is for the countable half of the shop: packets, bottles, bread,
    * eggs, gas lighters. Once it is set, selling decrements it — through the
    * storefront and through the till alike — and it is what stops a customer
    * ordering the two kilos of basmati that went an hour ago.
-   *
    * `inStock` remains the switch the whole product reads. Hitting zero turns it
    * off, and raising the count turns it back on, so nothing downstream has to
    * learn about a second kind of "available".
-   *
    * A FLOAT, AND IN MULTIPLES OF THIS ITEM'S OWN `unit` — exactly what an order
    * line's quantity is. 2.5 against a "1 kg" row is two and a half kilos; 12
    * against a "1 packet" row is twelve packets. `amountLabel(unit, stockQty)`
    * is what turns it into the words a shopkeeper uses, so nothing ever prints
    * the raw number.
-   *
    * It was an Int, and that single decision cost the feature most of the shop.
    * A kirana's stock is not a number of packets — it is 5½ kg of rice, 700 g of
    * posto, 3 litres of oil — and a whole-number column could hold none of them.
@@ -530,7 +535,7 @@ model Item {
    * rice lost the ability to sell it by weight, which is the only way rice is
    * sold. Decimals remove the cause and that rule goes with it.
    */
-  stockQty   Float?
+  stockQty Float?
 
   /**
    * What the shop tells a customer who wants more than it has: the day it is
@@ -538,14 +543,13 @@ model Item {
    * Set from the till's out-of-stock modal, shown to the customer in a modal
    * when their basket reaches the shelf, and cleared by the server the moment
    * the count goes back above zero. Blank on both is "nothing said".
-   *
    * ADDITIVE, WITH DEFAULTS: `prisma db push` adds them without touching a row.
    */
-  backOn     String   @default("")
-  stockNote  String   @default("")
+  backOn    String @default("")
+  stockNote String @default("")
 
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
 
@@ -555,32 +559,38 @@ model Item {
 }
 
 model Order {
-  id               String      @id @default(uuid()) @db.Uuid
-  shopId           String      @db.Uuid
-  customerName     String      @default("")
-  customerPhone    String
-  customerAddress  String      @default("")
+  id                String      @id @default(uuid()) @db.Uuid
+  shopId            String      @db.Uuid
+  customerName      String      @default("")
+  customerPhone     String
+  customerAddress   String      @default("")
   /// The para or lane, in the customer's own words. How a delivery is actually
   /// found, how a shopkeeper recognises a regular, and what the locality report
   /// groups on.
-  customerArea     String      @default("")
-  orderType        OrderType   @default(DELIVERY)
+  customerArea      String      @default("")
+  orderType         OrderType   @default(DELIVERY)
   // Immutable snapshot of what was ordered, at the price charged at that
   // moment, in PAISE — see the note on Sale.itemsJson about naming.
   // Reporting reads `totalAmountPaise`; it is never recomputed from this JSON.
-  itemsJson        Json
+  itemsJson         Json
   /// The grand total the customer owes: goods plus `deliveryFeePaise`.
   ///
   /// Unchanged in meaning — every report, rollup and khata posting already
   /// reads this as "what this order came to", and a delivery charge is money
   /// the shop took. The fee is broken out below so a bill can show it, not so
   /// anything has to add it back on.
-  totalAmountPaise Int
+  totalAmountPaise  Int
   /// What was charged for sending it out, in PAISE, at the moment it was
   /// ordered. A snapshot for the same reason the prices are: the shop may
   /// change its delivery charge tomorrow and this bill must not move.
-  deliveryFeePaise Int         @default(0)
-  status           OrderStatus @default(NEW)
+  deliveryFeePaise  Int         @default(0)
+  /// Where a DELIVERY order goes, from the customer's phone GPS, and how far
+  /// that was from the shop. For the delivery boy's map link. Null on pickup
+  /// and on orders from before delivery had a radius.
+  deliveryLat       Float?
+  deliveryLng       Float?
+  deliveryDistanceM Int?
+  status            OrderStatus @default(NEW)
 
   /// When the owner last changed what is actually in this order.
   ///
@@ -590,21 +600,21 @@ model Order {
   /// nobody is going to pay. Cutting the line here rewrites the snapshot and
   /// the total, and stamps this so both sides can see the order was changed
   /// after it was placed rather than mis-read at the counter.
-  revisedAt        DateTime?
+  revisedAt       DateTime?
   /// How the money arrived: "CASH", "UPI" or "" while unpaid.
   ///
   /// Without this the till was the only screen that could take a payment, so an
   /// owner whose customer wanted to scan a UPI code had to open Sell and tap
   /// the items in again — creating a second record of one sale. The double
   /// count was never carelessness; the app was sending them there.
-  paymentMode      String      @default("")
+  paymentMode     String    @default("")
   /// Did the money arrive? Only meaningful once the order is COMPLETED.
   ///
   /// Completing an order without this posts the total to the customer's khata,
   /// because goods that left the shop unpaid are a debt whether or not anybody
   /// writes it down — and not writing it down is the thing Halkhata exists
   /// to end.
-  paymentReceived  Boolean     @default(false)
+  paymentReceived Boolean   @default(false)
   /// A client-minted UUID that makes placing THIS order idempotent.
   ///
   /// The order's own id cannot do this job: it is minted by the create, so a
@@ -619,7 +629,7 @@ model Order {
   /// Nullable because every row written before this column has none, and unique
   /// so the replay is one indexed lookup and two requests racing on one key
   /// cannot both write a row — the second trips the constraint and is replayed.
-  idempotencyKey   String?     @unique @db.Uuid
+  idempotencyKey  String?   @unique @db.Uuid
   /// The language the customer shopped in: "en", "bn", "hi", or "" on orders
   /// placed before this was kept.
   ///
@@ -627,8 +637,8 @@ model Order {
   /// language, because the order never said what the customer read. A shopper
   /// who ordered in English was then written to in Hindi. The order now carries
   /// it, and the messages and the bill follow the customer.
-  locale           String      @default("")
-  createdAt        DateTime    @default(now())
+  locale          String    @default("")
+  createdAt       DateTime  @default(now())
   /// WHEN THE GOODS ACTUALLY CHANGED HANDS, which is the day the money belongs
   /// to.
   ///
@@ -644,7 +654,7 @@ model Order {
   ///
   /// The yearly rollup still windows on `createdAt` on purpose: it answers when
   /// demand happened, not when money landed.
-  completedAt      DateTime?
+  completedAt     DateTime?
 
   shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
 
@@ -937,8 +947,8 @@ model PaymentRequest {
   /// Who paid, as they gave it: the UPI id the money left, and the Google Pay
   /// or PhonePe mobile behind it. Both are how the operator finds the credit in
   /// a bank feed that knows nothing about shops.
-  payerUpiId String @default("")
-  payerPhone String @default("")
+  payerUpiId     String @default("")
+  payerPhone     String @default("")
   /// The payment screenshot, resized in the browser, as a data URL — the same
   /// storage decision every other image in this schema makes.
   screenshotData String @default("")
@@ -974,7 +984,7 @@ model PaymentRequest {
 }
 
 model AdminCredential {
-  id           String   @id
+  id           String @id
   /// An identifier, not a secret — stored as typed and compared lowercased.
   username     String
   /// bcrypt. The plain password is never written anywhere.

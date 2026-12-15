@@ -41,6 +41,10 @@ export type OwnerSettings = {
   noticeFrom: string;
   noticeTo: string;
   deliveryEnabled: boolean;
+  /** The owner's own switch; delivery runs only when this and the above are on. */
+  ownerDeliveryOn: boolean;
+  /** Whether the shop's GPS location is saved, which the 2 km limit needs. */
+  hasShopLocation: boolean;
   deliveryFeePaise: number;
   freeDeliveryAbovePaise: number;
   minOrderPaise: number;
@@ -124,6 +128,8 @@ export function MoreDrawer({
           slug={slug}
           locale={locale}
           deliveryEnabled={settings.deliveryEnabled}
+          ownerDeliveryOn={settings.ownerDeliveryOn}
+          hasShopLocation={settings.hasShopLocation}
           deliveryFeePaise={settings.deliveryFeePaise}
           freeDeliveryAbovePaise={settings.freeDeliveryAbovePaise}
           minOrderPaise={settings.minOrderPaise}

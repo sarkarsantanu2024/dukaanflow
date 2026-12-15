@@ -62,6 +62,8 @@ import { QRCodeCanvas } from 'qrcode.react';
 import { baseUrl, upiPayUrlWithAmount } from '@/lib/qr';
 import { ownerDict } from '@/lib/owner-i18n';
 import { LOCALES, type Locale } from '@/lib/i18n';
+import { deliveryText, mapLink } from '@/lib/delivery-text';
+import { formatDistance } from '@/lib/delivery';
 import { isWaiting, WAITING_STATUSES, type OrderStatus } from '@/lib/order-status';
 import { Modal } from '@/components/ui/Modal';
 
@@ -85,6 +87,8 @@ export type OwnerOrder = {
   customerName: string;
   customerPhone: string;
   customerAddress: string;
+  /** Where a delivery goes, from the customer's GPS, and how far it is. */
+  deliveryPoint?: { lat: number; lng: number; distanceM: number } | null;
   orderType: 'DELIVERY' | 'PICKUP';
   status: OrderStatus;
   /** Goods plus delivery — what the customer owes. */
@@ -1487,6 +1491,18 @@ export function OrdersScreen({
                       <PinIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
                       <span className="min-w-0">{order.customerAddress}</span>
                     </p>
+                  )}
+                  {/* A free Google Maps link to the customer's GPS point, to
+                      open or forward to the delivery boy. */}
+                  {order.orderType === 'DELIVERY' && order.deliveryPoint && (
+                    <a
+                      href={mapLink(order.deliveryPoint.lat, order.deliveryPoint.lng)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 underline"
+                    >
+                      🗺️ {deliveryText(locale).mapLink} · {formatDistance(order.deliveryPoint.distanceM)}
+                    </a>
                   )}
                   <p className="text-xs text-slate-500">
                     {order.orderType === 'DELIVERY' ? t.delivery : t.pickup} ·{' '}

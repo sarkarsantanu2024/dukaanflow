@@ -22,11 +22,14 @@ import { TruckIcon } from '@/components/ui/Icon';
 import { ownerDict } from '@/lib/owner-i18n';
 import { formatPaise, paiseToInput, parsePaise } from '@/lib/money';
 import type { Locale } from '@/lib/i18n';
+import { currentPosition, deliveryText } from '@/lib/delivery-text';
 
 export function DeliveryCard({
   slug,
   locale,
   deliveryEnabled,
+  ownerDeliveryOn,
+  hasShopLocation,
   deliveryFeePaise,
   freeDeliveryAbovePaise,
   minOrderPaise,
@@ -35,6 +38,8 @@ export function DeliveryCard({
   locale: Locale;
   /** Collection-only shops are told so, rather than shown three dead fields. */
   deliveryEnabled: boolean;
+  ownerDeliveryOn: boolean;
+  hasShopLocation: boolean;
   deliveryFeePaise: number;
   freeDeliveryAbovePaise: number;
   minOrderPaise: number;
@@ -49,6 +54,74 @@ export function DeliveryCard({
   const [fee, setFee] = useState(paiseToInput(deliveryFeePaise));
   const [free, setFree] = useState(paiseToInput(freeDeliveryAbovePaise));
   const [min, setMin] = useState(paiseToInput(minOrderPaise));
+
+  const dt = deliveryText(locale);
+  const [on, setOn] = useState(ownerDeliveryOn);
+  const [hasLocation, setHasLocation] = useState(hasShopLocation);
+  const [switching, setSwitching] = useState(false);
+
+  async function sendArea(body: Record<string, unknown>): Promise<boolean> {
+    const response = await fetch(`/api/owner/${slug}/delivery-area`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (handledExpiredSession({ response, slug, t, push })) return false;
+    if (!response.ok) {
+      const payload = (await response.json().catch(() => ({}))) as { error?: string };
+      push(payload.error ?? t.networkError, 'error');
+      return false;
+    }
+    return true;
+  }
+
+  /** Reads the phone's GPS and saves it as the shop's location; `thenOn` also switches delivery on. */
+  async function saveLocation(thenOn: boolean) {
+    setSwitching(true);
+    try {
+      let point: { lat: number; lng: number };
+      try {
+        point = await currentPosition();
+      } catch {
+        push(dt.locationFailed, 'error');
+        return;
+      }
+      const saved = await sendArea({
+        shopLat: point.lat,
+        shopLng: point.lng,
+        ...(thenOn ? { ownerDeliveryOn: true } : {}),
+      });
+      if (!saved) return;
+      setHasLocation(true);
+      if (thenOn) setOn(true);
+      push(thenOn ? dt.on : dt.locationSaved, 'success');
+      router.refresh();
+    } catch {
+      push(t.networkError, 'error');
+    } finally {
+      setSwitching(false);
+    }
+  }
+
+  async function setSwitch(next: boolean) {
+    // Switching on for the first time needs the shop's location.
+    if (next && !hasLocation) {
+      await saveLocation(true);
+      return;
+    }
+    setSwitching(true);
+    try {
+      if (await sendArea({ ownerDeliveryOn: next })) {
+        setOn(next);
+        push(next ? dt.on : dt.off, 'success');
+        router.refresh();
+      }
+    } catch {
+      push(t.networkError, 'error');
+    } finally {
+      setSwitching(false);
+    }
+  }
 
   async function save() {
     // A blank box means zero, not "leave it alone". An owner clearing the
@@ -130,7 +203,46 @@ export function DeliveryCard({
         </div>
       )}
 
-      {!editing && <p className="mt-1 text-sm text-slate-500">{summary}</p>}
+      {/* THE OWNER'S OWN SWITCH, usable any time the shop is open: off when
+          nobody can go out, on again when they are back. And the shop's
+          location, which the 2 km limit is measured from. */}
+      {deliveryEnabled && (
+        <div
+          className={
+            'mt-3 rounded-xl p-3 ' + (on ? 'bg-brand-50 ring-1 ring-brand-200' : 'bg-sunk ring-1 ring-slate-200')
+          }
+        >
+          <div className="flex items-center gap-3">
+            <p className={'min-w-0 flex-1 font-semibold ' + (on ? 'text-brand-800' : 'text-slate-700')}>
+              {on ? dt.on : dt.off}
+            </p>
+            <button
+              type="button"
+              onClick={() => void setSwitch(!on)}
+              disabled={switching}
+              className={
+                'h-10 shrink-0 rounded-lg px-4 text-sm font-semibold disabled:opacity-50 ' +
+                (on ? 'bg-card text-slate-700 ring-1 ring-slate-300' : 'bg-brand-600 text-white')
+              }
+            >
+              {switching ? '…' : on ? dt.turnOff : dt.turnOn}
+            </button>
+          </div>
+          <p className="mt-1 text-xs text-slate-600">
+            {!hasLocation ? dt.needLocation : on ? dt.onHint : dt.offHint}
+          </p>
+          <button
+            type="button"
+            onClick={() => void saveLocation(false)}
+            disabled={switching}
+            className="mt-2 text-sm font-semibold text-brand-700 underline disabled:opacity-50"
+          >
+            📍 {hasLocation ? dt.updateLocation : dt.saveLocation}
+          </button>
+        </div>
+      )}
+
+      {!editing && <p className="mt-2 text-sm text-slate-500">{summary}</p>}
 
       {editing && (
         <div className="mt-3 space-y-3">

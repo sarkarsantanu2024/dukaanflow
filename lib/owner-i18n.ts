@@ -67,6 +67,16 @@ type OwnerDictionary = {
   voiceIdle: string;
   /** The AI mic: say every item, then tap stop. */
   smartVoiceIdle: string;
+  /** An example of what to say: names only. */
+  smartVoiceExample: string;
+  /** The menu row where the owner changes the shop's photo and their own. */
+  photosTitle: string;
+  photosHint: string;
+  photoShop: string;
+  photoOwner: string;
+  photoSaved: string;
+  /** Phone and address are changed by the Super Admin, not the owner. */
+  photosAskAdmin: string;
   smartVoiceRecording: string;
   smartVoiceWorking: string;
   /** "{n}" is the number of items filled in. */
@@ -836,7 +846,14 @@ export const OWNER_DICTIONARIES: Record<Locale, OwnerDictionary> = {
 
     voiceTitle: 'Manage items by voice',
     voiceIdle: 'Tap the mic, then say one instruction per sentence.',
-    smartVoiceIdle: 'Tap the mic and say all your items — name, amount and price. Tap again when done.',
+    smartVoiceIdle: 'Tap the mic and say your item names, one after another. Tap again when done. Price and amount are optional.',
+    smartVoiceExample: 'For example: “rice, dal, sugar, mustard oil”',
+    photosTitle: 'Photos',
+    photosHint: 'Shop photo and your photo',
+    photoShop: 'Shop photo',
+    photoOwner: 'Your photo',
+    photoSaved: 'Photo saved',
+    photosAskAdmin: 'To change your phone number or shop address, call Halkhata. We change them for you.',
     smartVoiceRecording: 'Listening… tap again when you have finished.',
     smartVoiceWorking: 'Understanding what you said…',
     smartVoiceAdded: '{n} items filled in below. Check them, then Save.',
@@ -1474,7 +1491,14 @@ export const OWNER_DICTIONARIES: Record<Locale, OwnerDictionary> = {
 
     voiceTitle: 'কথা বলে জিনিস সামলান',
     voiceIdle: 'মাইকে চাপ দিন, তারপর এক বাক্যে একটি নির্দেশ বলুন।',
-    smartVoiceIdle: 'মাইকে চাপ দিন, তারপর সব জিনিস বলুন — নাম, পরিমাণ আর দাম। শেষ হলে আবার চাপ দিন।',
+    smartVoiceIdle: 'মাইকে চাপ দিন, তারপর একটার পর একটা জিনিসের নাম বলুন। শেষ হলে আবার চাপ দিন। দাম আর পরিমাণ বলা দরকার নেই।',
+    smartVoiceExample: 'যেমন: “চাল, ডাল, চিনি, সরষের তেল”',
+    photosTitle: 'ছবি',
+    photosHint: 'দোকানের ছবি আর আপনার ছবি',
+    photoShop: 'দোকানের ছবি',
+    photoOwner: 'আপনার ছবি',
+    photoSaved: 'ছবি রাখা হয়েছে',
+    photosAskAdmin: 'ফোন নম্বর বা দোকানের ঠিকানা বদলাতে হালখাতায় ফোন করুন। আমরা বদলে দেব।',
     smartVoiceRecording: 'শুনছি… বলা শেষ হলে আবার চাপ দিন।',
     smartVoiceWorking: 'আপনার কথা বুঝছি…',
     smartVoiceAdded: 'নিচে {n}টি জিনিস লেখা হয়েছে। দেখে নিয়ে সেভ করুন।',
@@ -2096,7 +2120,14 @@ export const OWNER_DICTIONARIES: Record<Locale, OwnerDictionary> = {
 
     voiceTitle: 'बोलकर सामान संभालें',
     voiceIdle: 'माइक दबाइए, फिर एक बार में एक बात बोलिए।',
-    smartVoiceIdle: 'माइक दबाइए और सारे सामान बोलिए — नाम, मात्रा और दाम। बोलकर फिर से दबाइए।',
+    smartVoiceIdle: 'माइक दबाइए और एक के बाद एक सामान के नाम बोलिए। बोलकर फिर से दबाइए। दाम और मात्रा बोलना ज़रूरी नहीं।',
+    smartVoiceExample: 'जैसे: “चावल, दाल, चीनी, सरसों का तेल”',
+    photosTitle: 'फ़ोटो',
+    photosHint: 'दुकान की फ़ोटो और आपकी फ़ोटो',
+    photoShop: 'दुकान की फ़ोटो',
+    photoOwner: 'आपकी फ़ोटो',
+    photoSaved: 'फ़ोटो सेव हो गई',
+    photosAskAdmin: 'फ़ोन नंबर या दुकान का पता बदलने के लिए हालखाता को फ़ोन करें। हम बदल देंगे।',
     smartVoiceRecording: 'सुन रहे हैं… बोलना पूरा हो तो फिर से दबाइए।',
     smartVoiceWorking: 'आपकी बात समझ रहे हैं…',
     smartVoiceAdded: 'नीचे {n} सामान भर दिए गए हैं। देखकर सेव कीजिए।',

@@ -12,7 +12,14 @@ import { Input, Textarea } from '@/components/ui/Input';
 import { formatPaise } from '@/lib/money';
 import { phoneSchema } from '@/lib/validators';
 import { dict, type Locale } from '@/lib/i18n';
-import { quoteDelivery, type DeliveryTerms } from '@/lib/delivery';
+import {
+  distanceMeters,
+  formatDistance,
+  quoteDelivery,
+  withinDeliveryRadius,
+  type DeliveryTerms,
+} from '@/lib/delivery';
+import { currentPosition, deliveryText } from '@/lib/delivery-text';
 import { basketShortfallPaise } from '@/lib/basket';
 
 const checkoutSchema = z.object({
@@ -24,7 +31,11 @@ const checkoutSchema = z.object({
 
 export type CheckoutValues = z.infer<typeof checkoutSchema>;
 
-export type CheckoutSubmit = CheckoutValues & { orderType: 'DELIVERY' | 'PICKUP' };
+export type CheckoutSubmit = CheckoutValues & {
+  orderType: 'DELIVERY' | 'PICKUP';
+  /** The customer's GPS point, for a delivery: the server checks the 2 km line. */
+  deliveryPoint?: { lat: number; lng: number };
+};
 
 export function CheckoutSheet({
   open,
@@ -35,6 +46,7 @@ export function CheckoutSheet({
   totalAmountPaise,
   locale,
   deliveryEnabled = true,
+  shopPoint = null,
   terms,
   minBasketPaise = 0,
   remembered,
@@ -48,6 +60,8 @@ export function CheckoutSheet({
   locale: Locale;
   /** Collection-only shops never show the choice at all. */
   deliveryEnabled?: boolean;
+  /** Where the shop is. Delivery goes only within 2 km of it. */
+  shopPoint?: { lat: number; lng: number } | null;
   /**
    * What this shop charges to deliver, and its smallest delivery.
    *
@@ -102,7 +116,34 @@ export function CheckoutSheet({
    * a ring still chasing round a button that has already been pressed reads as
    * "press me", not as "working".
    */
-  const canPlaceOrder = !belowMinimum && basketShort === 0 && !submitting;
+  /**
+   * THE 2 KM CHECK, on the customer's own phone GPS (free). Asked for only
+   * when Delivery is chosen; a customer picking up is never asked where they
+   * are. The server checks the same point again.
+   */
+  const dt = deliveryText(locale);
+  const [where, setWhere] = useState<{ lat: number; lng: number; distance: number } | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locateFailed, setLocateFailed] = useState(false);
+  const needsPoint = orderType === 'DELIVERY' && shopPoint !== null;
+  const tooFar = needsPoint && where !== null && !withinDeliveryRadius(where.distance);
+  const pointMissing = needsPoint && where === null;
+
+  async function locate() {
+    if (!shopPoint) return;
+    setLocating(true);
+    setLocateFailed(false);
+    try {
+      const point = await currentPosition();
+      setWhere({ ...point, distance: distanceMeters(shopPoint, point) });
+    } catch {
+      setLocateFailed(true);
+    } finally {
+      setLocating(false);
+    }
+  }
+
+  const canPlaceOrder = !belowMinimum && basketShort === 0 && !submitting && !tooFar && !pointMissing;
 
   const {
     register,
@@ -239,7 +280,16 @@ export function CheckoutSheet({
           </dl>
         )}
 
-        <form onSubmit={handleSubmit((values) => onSubmit({ ...values, orderType }))} className="space-y-5">
+        <form
+          onSubmit={handleSubmit((values) =>
+            onSubmit({
+              ...values,
+              orderType,
+              ...(orderType === 'DELIVERY' && where ? { deliveryPoint: { lat: where.lat, lng: where.lng } } : {}),
+            }),
+          )}
+          className="space-y-5"
+        >
           {/* A collection-only shop gets no chooser at all — not a disabled
               delivery button, which reads as something that might work later.
               One line saying where to come is the whole message. */}
@@ -266,6 +316,33 @@ export function CheckoutSheet({
             <p className="rounded-xl bg-sunk px-4 py-3 text-center text-sm font-semibold text-slate-700">
               🏪 {t.pickup}
             </p>
+          )}
+
+          {needsPoint && (
+            <div
+              className={clsx(
+                'rounded-xl px-4 py-3 text-sm',
+                tooFar ? 'bg-amber-50 text-amber-900' : where ? 'bg-brand-50 text-brand-800' : 'bg-sunk text-slate-700',
+              )}
+            >
+              <p className="font-medium">
+                {where
+                  ? (tooFar ? dt.tooFar : dt.within).replace('{d}', formatDistance(where.distance))
+                  : locateFailed
+                    ? dt.locationFailed
+                    : dt.needShare}
+              </p>
+              {!where || locateFailed ? (
+                <button
+                  type="button"
+                  onClick={() => void locate()}
+                  disabled={locating}
+                  className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white disabled:opacity-60"
+                >
+                  📍 {locating ? dt.checking : dt.shareLocation}
+                </button>
+              ) : null}
+            </div>
           )}
 
           {!showForm && (
@@ -388,7 +465,7 @@ export function CheckoutSheet({
               // the only thing left is to commit — one per app, and never two on
               // a screen at once, or the ring stops meaning "this one".
               className={clsx(canPlaceOrder && 'btn-ring [--ring-fill:theme(colors.brand.600)]')}
-              disabled={belowMinimum || basketShort > 0}
+              disabled={belowMinimum || basketShort > 0 || tooFar || pointMissing}
               loading={submitting}
             >
               {submitting ? t.sending : t.placeOrder}

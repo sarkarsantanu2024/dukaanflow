@@ -32,7 +32,59 @@
  * hides a delivery control reads it from here rather than deciding for itself,
  * so there is no second place to remember.
  */
-export const DELIVERY_AVAILABLE = false;
+export const DELIVERY_AVAILABLE = true;
+
+/**
+ * How far a shop delivers: 2 km, measured in a straight line from the shop's
+ * saved location to the customer's phone. Both points come from phone GPS,
+ * which costs nothing; no map service is called.
+ */
+export const DELIVERY_RADIUS_M = 2000;
+
+/**
+ * Leeway for phone GPS, which can be off by a hundred metres or so indoors. A
+ * customer just inside the line should not be refused because their phone
+ * guessed a little wide.
+ */
+const GPS_SLACK_M = 150;
+
+/**
+ * A shop offers delivery only when all three agree: the operator allows it
+ * (`deliveryEnabled`), the owner has it switched on (`ownerDeliveryOn`), and
+ * the shop's location is saved, so the 2 km line can be drawn.
+ */
+export function deliveryOpen(shop: {
+  deliveryEnabled: boolean;
+  ownerDeliveryOn: boolean;
+  shopLat: number | null;
+  shopLng: number | null;
+}): boolean {
+  return (
+    DELIVERY_AVAILABLE &&
+    shop.deliveryEnabled &&
+    shop.ownerDeliveryOn &&
+    shop.shopLat !== null &&
+    shop.shopLng !== null
+  );
+}
+
+/** Straight-line distance in metres between two GPS points (haversine). */
+export function distanceMeters(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const rad = (degrees: number) => (degrees * Math.PI) / 180;
+  const dLat = rad(b.lat - a.lat);
+  const dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return Math.round(2 * 6_371_000 * Math.asin(Math.min(1, Math.sqrt(h))));
+}
+
+export function withinDeliveryRadius(distanceM: number): boolean {
+  return distanceM <= DELIVERY_RADIUS_M + GPS_SLACK_M;
+}
+
+/** "1.4 km" or "600 m". */
+export function formatDistance(distanceM: number): string {
+  return distanceM >= 1000 ? `${(distanceM / 1000).toFixed(1)} km` : `${Math.round(distanceM / 10) * 10} m`;
+}
 
 export type DeliveryTerms = {
   /** PAISE. Zero means the shop delivers free. */

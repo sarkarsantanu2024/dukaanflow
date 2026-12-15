@@ -6,7 +6,14 @@ import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { orderSchema } from '@/lib/validators';
 import type { OrderLine } from '@/lib/whatsapp';
 import { upsertCustomer } from '@/lib/khata';
-import { quoteDelivery } from '@/lib/delivery';
+import {
+  DELIVERY_RADIUS_M,
+  deliveryOpen,
+  distanceMeters,
+  formatDistance,
+  quoteDelivery,
+  withinDeliveryRadius,
+} from '@/lib/delivery';
 import { basketShortfallPaise, minBasketPaise } from '@/lib/basket';
 import { entitlement, type Plan, type SubStatus } from '@/lib/plans';
 import { formatPaise, linePaise } from '@/lib/money';
@@ -94,6 +101,9 @@ export async function POST(request: Request) {
       active: true,
       ownerClosed: true,
       deliveryEnabled: true,
+      ownerDeliveryOn: true,
+      shopLat: true,
+      shopLng: true,
       deliveryFeePaise: true,
       freeDeliveryAbovePaise: true,
       minOrderPaise: true,
@@ -123,8 +133,29 @@ export async function POST(request: Request) {
 
   // The storefront hides the option, but hiding is not enforcing: a delivery
   // this shop never offered would be a promise its owner has to break by phone.
-  if (orderType === 'DELIVERY' && !shop.deliveryEnabled) {
-    return fail('This shop is collection only. Please choose Pickup.', 409);
+  let deliveryPoint: { deliveryLat: number; deliveryLng: number; deliveryDistanceM: number } | null = null;
+  if (orderType === 'DELIVERY') {
+    if (!deliveryOpen(shop)) {
+      return fail('This shop is not delivering right now. Please choose Pickup.', 409);
+    }
+    // The 2 km line. The customer's phone gave its location at checkout; the
+    // storefront already checked it, and this is the rule rather than the
+    // courtesy.
+    const { deliveryLat, deliveryLng } = parsed.data;
+    if (deliveryLat === undefined || deliveryLng === undefined) {
+      return fail('Please share your location so the shop can check it delivers to you.', 409);
+    }
+    const distance = distanceMeters(
+      { lat: shop.shopLat!, lng: shop.shopLng! },
+      { lat: deliveryLat, lng: deliveryLng },
+    );
+    if (!withinDeliveryRadius(distance)) {
+      return fail(
+        `This shop delivers within ${formatDistance(DELIVERY_RADIUS_M)}. You are ${formatDistance(distance)} away. Please choose Pickup.`,
+        409,
+      );
+    }
+    deliveryPoint = { deliveryLat, deliveryLng, deliveryDistanceM: distance };
   }
 
   // Collapse duplicate ids so a repeated line cannot inflate the quantity cap.
@@ -350,6 +381,7 @@ export async function POST(request: Request) {
         // is money the shop took.
         totalAmountPaise: quote.totalPaise,
         deliveryFeePaise: quote.deliveryFeePaise,
+        ...(deliveryPoint ?? {}),
         // Stamped inside the transaction alongside the stock decrement, so a
         // second request racing on the same key trips the unique constraint and
         // its whole transaction rolls back — the stock it decremented included.

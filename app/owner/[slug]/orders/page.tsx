@@ -96,6 +96,9 @@ export default async function OrdersPage({ params }: PageProps) {
       customerName: true,
       customerPhone: true,
       customerAddress: true,
+      deliveryLat: true,
+      deliveryLng: true,
+      deliveryDistanceM: true,
       orderType: true,
       status: true,
       totalAmountPaise: true,
@@ -144,6 +147,10 @@ export default async function OrdersPage({ params }: PageProps) {
     customerName: row.customerName,
     customerPhone: row.customerPhone,
     customerAddress: row.customerAddress,
+    deliveryPoint:
+      row.deliveryLat !== null && row.deliveryLng !== null
+        ? { lat: row.deliveryLat, lng: row.deliveryLng, distanceM: row.deliveryDistanceM ?? 0 }
+        : null,
     orderType: row.orderType,
     status: appStatus(row.status),
     totalAmountPaise: row.totalAmountPaise,

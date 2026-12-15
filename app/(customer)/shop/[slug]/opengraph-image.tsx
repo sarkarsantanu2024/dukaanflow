@@ -40,6 +40,7 @@ export default async function ShopCard({
       address: true,
       ownerName: true,
       ownerImageData: true,
+      imageData: true,
     },
   });
 
@@ -58,12 +59,23 @@ export default async function ShopCard({
         background: "#ffffff",
       }}
     >
-      {/* A brand band across the top. This used to be the storefront
-            photograph; that is gone, and the owner's face below it says "yes,
-            this is the shop you are standing in" better than a shutter did. */}
-      <div
-        style={{ width: "1200px", height: "300px", background: BRAND_GREEN }}
-      />
+      {/* The shop's own photo across the top, which the owner sets from their
+            app (2026-12, by request: shop and bill links should show the shop).
+            The brand band where there is none. */}
+      {shop?.imageData ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={shop.imageData}
+          alt=""
+          width={1200}
+          height={300}
+          style={{ width: "1200px", height: "300px", objectFit: "cover" }}
+        />
+      ) : (
+        <div
+          style={{ width: "1200px", height: "300px", background: BRAND_GREEN }}
+        />
+      )}
 
       <div
         style={{

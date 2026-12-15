@@ -26,7 +26,7 @@ import { dict, LOCALES, type Locale } from '@/lib/i18n';
 import { matchesSearch, searchRank, spokenSearchText, translateCategory } from '@/lib/speech';
 import { isLooseUnit, MOST_PER_LINE, roundQuantity } from '@/lib/units';
 import { linePaise } from '@/lib/money';
-import { DELIVERY_AVAILABLE, quoteDelivery } from '@/lib/delivery';
+import { deliveryOpen, quoteDelivery } from '@/lib/delivery';
 import { minBasketPaise } from '@/lib/basket';
 import { rememberShop } from '@/lib/saved-shops';
 import { OrderPlaced } from './OrderPlaced';
@@ -269,7 +269,7 @@ export function StoreFront({ shop, items }: { shop: ShopSummary; items: Customer
    * quotes again and is the only one that counts.
    */
   /** Whether this shopper may choose delivery. See `DELIVERY_AVAILABLE`. */
-  const deliveryOffered = DELIVERY_AVAILABLE && shop.deliveryEnabled;
+  const deliveryOffered = deliveryOpen(shop);
 
   const quote = useMemo(
     () => quoteDelivery(shop, totalAmountPaise, deliveryOffered ? 'DELIVERY' : 'PICKUP'),
@@ -420,6 +420,9 @@ export function StoreFront({ shop, items }: { shop: ShopSummary; items: Customer
           customerAddress: values.customerAddress,
           customerArea: values.customerArea,
           orderType: values.orderType,
+          ...(values.orderType === 'DELIVERY' && values.deliveryPoint
+            ? { deliveryLat: values.deliveryPoint.lat, deliveryLng: values.deliveryPoint.lng }
+            : {}),
           // Only ids and quantities travel to the server. Prices are re-read
           // from the database there — the client never quotes a total.
           items: Object.entries(cart).map(([itemId, quantity]) => ({ itemId, quantity })),
@@ -722,6 +725,11 @@ export function StoreFront({ shop, items }: { shop: ShopSummary; items: Customer
         totalAmountPaise={totalAmountPaise}
         locale={locale}
         deliveryEnabled={deliveryOffered}
+        shopPoint={
+          deliveryOffered && shop.shopLat !== null && shop.shopLng !== null
+            ? { lat: shop.shopLat, lng: shop.shopLng }
+            : null
+        }
         terms={shop}
         minBasketPaise={minBasket}
         remembered={remembered}

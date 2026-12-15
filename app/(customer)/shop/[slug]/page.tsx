@@ -36,6 +36,9 @@ async function loadShop(slug: string) {
       noticeFrom: true,
       noticeTo: true,
       deliveryEnabled: true,
+      ownerDeliveryOn: true,
+      shopLat: true,
+      shopLng: true,
       // The terms a shopper meets in the basket. All zero unless the
       // shopkeeper has set them, which is free delivery with no minimum.
       deliveryFeePaise: true,

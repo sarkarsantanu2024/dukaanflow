@@ -28,6 +28,7 @@ import { useToast } from '@/components/ui/Toast';
 import { PhoneIcon, SignOutIcon } from '@/components/ui/Icon';
 import { Spinner } from '@/components/ui/Spinner';
 import { MoreDrawer, type OwnerSettings } from './MoreDrawer';
+import { OwnerPhotos } from './OwnerPhotos';
 import { ownerDict } from '@/lib/owner-i18n';
 import { supportDetails } from '@/lib/support';
 import { LOCALE_LABELS, LOCALES, type Locale } from '@/lib/i18n';
@@ -126,6 +127,9 @@ export function OwnerMenu({
           <GroupTitle>{t.menuShopGroup}</GroupTitle>
           <div className="overflow-hidden rounded-xl ring-1 ring-slate-200">
             <MoreDrawer slug={slug} locale={locale} settings={settings} open onClose={close} />
+          </div>
+          <div className="mt-2">
+            <OwnerPhotos slug={slug} locale={locale} />
           </div>
         </section>
 

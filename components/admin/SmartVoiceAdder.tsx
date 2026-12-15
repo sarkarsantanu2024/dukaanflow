@@ -23,6 +23,7 @@ import { useVoice } from '@/components/voice/useVoice';
 import { ownerDict } from '@/lib/owner-i18n';
 import type { Locale } from '@/lib/i18n';
 import type { VoiceLang } from '@/lib/speech';
+import { splitSpokenItems, type KnownName, type SplitItem } from '@/lib/spoken-names';
 
 export type SmartDraft = {
   name: string;
@@ -44,11 +45,14 @@ const LANG_FOR_LOCALE: Record<Locale, VoiceLang> = { en: 'en-IN', bn: 'bn-IN', h
 export function SmartVoiceAdder({
   slug,
   locale,
+  known,
   onItems,
   fallback,
 }: {
   slug: string;
   locale: Locale;
+  /** The shop's own items, then its kind of shop's list: matched on the phone, free. */
+  known: KnownName[];
   onItems: (items: SmartDraft[]) => void;
   fallback: React.ReactNode;
 }) {
@@ -59,16 +63,30 @@ export function SmartVoiceAdder({
   const [heard, setHeard] = useState('');
   const [seconds, setSeconds] = useState(0);
 
+  /** Whether the server has an AI to check names that are on no list. */
+  const [aiText, setAiText] = useState(false);
+  const knownRef = useRef(known);
+  knownRef.current = known;
+
+  /**
+   * CHEAPEST FIRST. The phone's own speech-to-text costs nothing, so it is the
+   * mic wherever the phone has one (every Android Chrome does). Sending the
+   * recording itself to the AI costs money on every tap, so that is only for
+   * a phone with no speech-to-text.
+   */
   useEffect(() => {
     let alive = true;
+    const speechOk =
+      typeof window !== 'undefined' && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
     fetch(`/api/admin/shop/${slug}/voice-items`)
       .then((response) => (response.ok ? response.json() : { audio: false, text: false }))
+      .catch(() => ({ audio: false, text: false }))
       .then((can: { audio: boolean; text: boolean }) => {
         if (!alive) return;
-        const recorderOk = typeof window !== 'undefined' && 'MediaRecorder' in window && !!navigator.mediaDevices;
-        setMode(can.audio && recorderOk ? 'audio' : can.text ? 'text' : 'none');
-      })
-      .catch(() => alive && setMode('none'));
+        setAiText(can.text);
+        const recorderOk = 'MediaRecorder' in window && !!navigator.mediaDevices;
+        setMode(speechOk ? 'text' : can.audio && recorderOk ? 'audio' : 'none');
+      });
     return () => {
       alive = false;
     };
@@ -76,8 +94,25 @@ export function SmartVoiceAdder({
 
   /* ---------------- sending ---------------- */
 
+  const deliver = useCallback(
+    (items: SmartDraft[]) => {
+      if (items.length === 0) {
+        setMessage({ text: t.smartVoiceNone, tone: 'bad' });
+        return;
+      }
+      onItems(items);
+      setMessage({ text: t.smartVoiceAdded.replace('{n}', String(items.length)), tone: 'ok' });
+    },
+    [onItems, t],
+  );
+
+  /**
+   * Asks the AI. `local` is what the phone already worked out: used instead
+   * when the AI is busy, out of free requests, or not there at all — the owner
+   * still gets the names they said, never an error and empty rows.
+   */
   const send = useCallback(
-    async (body: { audio?: { data: string; mime: string }; transcript?: string }) => {
+    async (body: { audio?: { data: string; mime: string }; transcript?: string }, local?: SmartDraft[]) => {
       setPhase('working');
       setMessage(null);
       try {
@@ -91,25 +126,21 @@ export function SmartVoiceAdder({
           items?: SmartDraft[];
           error?: string;
         };
-        if (!response.ok) {
-          setMessage({ text: result.error ?? t.smartVoiceFailed, tone: 'bad' });
+        if (!response.ok || !(result.items ?? []).length) {
+          if (local?.length) deliver(local);
+          else setMessage({ text: response.ok ? t.smartVoiceNone : (result.error ?? t.smartVoiceFailed), tone: 'bad' });
           return;
         }
         setHeard(result.heard ?? '');
-        const items = result.items ?? [];
-        if (items.length === 0) {
-          setMessage({ text: t.smartVoiceNone, tone: 'bad' });
-          return;
-        }
-        onItems(items);
-        setMessage({ text: t.smartVoiceAdded.replace('{n}', String(items.length)), tone: 'ok' });
+        deliver(result.items ?? []);
       } catch {
-        setMessage({ text: t.smartVoiceFailed, tone: 'bad' });
+        if (local?.length) deliver(local);
+        else setMessage({ text: t.smartVoiceFailed, tone: 'bad' });
       } finally {
         setPhase('idle');
       }
     },
-    [slug, onItems, t],
+    [slug, deliver, t],
   );
 
   /* ---------------- audio mode ---------------- */
@@ -195,13 +226,24 @@ export function SmartVoiceAdder({
     voice.stop();
     // The last sentence arrives a moment after stop; wait for it.
     window.setTimeout(() => {
-      const transcript = phrasesRef.current.join('। ');
+      const phrases = phrasesRef.current.filter((phrase) => phrase.trim());
+      const transcript = phrases.join('। ');
+      setHeard(transcript);
       if (!transcript.trim()) {
         setPhase('idle');
         setMessage({ text: t.smartVoiceNone, tone: 'bad' });
         return;
       }
-      void send({ transcript });
+      // Free: matched on the phone against the shop's lists.
+      const local = splitSpokenItems(phrases, knownRef.current).map(toDraft);
+      const allKnown = local.length > 0 && local.every((item) => item.known);
+      // The AI only when something said is on no list, and there is one.
+      if (allKnown || !aiText) {
+        setPhase('idle');
+        deliver(local);
+        return;
+      }
+      void send({ transcript }, local);
     }, 900);
   }
 
@@ -237,9 +279,7 @@ export function SmartVoiceAdder({
           {recording && mode === 'text' && voice.interim && (
             <p className="mt-1 text-sm text-slate-400">{voice.interim}</p>
           )}
-          <p className="mt-1 text-xs text-slate-400">
-            {t.labelAdd}: {t.voiceExampleAdd}
-          </p>
+          <p className="mt-1 text-xs text-slate-400">{t.smartVoiceExample}</p>
           {message && (
             <p
               className={
@@ -255,6 +295,17 @@ export function SmartVoiceAdder({
       </div>
     </div>
   );
+}
+
+function toDraft(item: SplitItem): SmartDraft & { known: boolean } {
+  return {
+    name: item.name,
+    nameBn: item.nameBn,
+    nameHi: item.nameHi,
+    unit: item.unit,
+    pricePaise: item.pricePaise,
+    known: item.known,
+  };
 }
 
 /** A recording, as 16 kHz mono 16-bit WAV in base64. */

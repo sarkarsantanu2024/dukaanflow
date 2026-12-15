@@ -2076,10 +2076,12 @@ export function ItemsManager({
       onClose={() => setDrawer(null)}
     >
       <div className="space-y-4">
-        {/* The AI mic when the server has a model; the older mic otherwise. */}
+        {/* Say item names: matched on the phone (free), the AI only for names
+            on no list; the older mic where the phone has no speech at all. */}
         <SmartVoiceAdder
           slug={slug}
           locale={locale}
+          known={[...items, ...catalogue]}
           onItems={(spoken: SmartDraft[]) => spoken.forEach((item) => applySpokenDraft(item))}
           fallback={
             <VoiceItemAdder

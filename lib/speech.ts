@@ -331,7 +331,7 @@ const CURRENCY_BEFORE = /(?:₹|rs\.?|rupees?|rupaye|rupaiya|rupya|taka|टा�
 const CURRENCY_AFTER = /(\d+(?:\.\d+)?)\s*(?:₹|rs\.?|rupees?|rupaye|rupaiya|rupya|taka|टाका|रुपये|रुपए|টাকা|\/-)/i;
 
 /** Unit words — a number followed by one of these is a size, never a price. */
-const UNIT_WORD =
+export const UNIT_WORD =
   /^(?:kg|kgs|kilo|kilos|kilogram|kilograms|g|gm|gms|gram|grams|l|ltr|litre|liter|litres|liters|ml|pc|pcs|piece|pieces|packet|packets|pack|packs|plate|plates|cup|cups|dozen|box|boxes|bottle|bottles|किलो|ग्राम|लीटर|पैकेट|কেজি|গ্রাম|লিটার|প্যাকেট|কিলো|কিলোগ্রাম|পিস|বোতল|কাপ|প্লেট|किलोग्राम|टुकड़ा|कप|बोतल|प्लेट)$/i;
 
 /** Spoken unit words normalised to what the item list already uses. */

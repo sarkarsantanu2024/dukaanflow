@@ -321,9 +321,10 @@ export function TrackScreen({ order, orderId }: { order: TrackedOrder | null; or
             <span className="tabular-nums">{formatPaise(order.totalAmountPaise)}</span>
           </p>
 
-          {/* The shop's WhatsApp message links here as "your bill": once the
-              order is done, the bill itself is one tap to keep. */}
-          {order.status === 'COMPLETED' && (
+          {/* The shop's WhatsApp message links here as "your bill", so the
+              bill itself is one tap to keep, as soon as the link is opened —
+              not only once the shop has marked it done. */}
+          {order.status !== 'CANCELLED' && (
             <button
               type="button"
               onClick={() => void saveBill()}

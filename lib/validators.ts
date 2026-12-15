@@ -232,6 +232,20 @@ export const deliveryTermsSchema = z
  * qualify and the shop would have silently closed itself to every customer,
  * which is a slipped keypress rather than a decision.
  */
+/**
+ * The owner's delivery switch and the shop's location, saved separately from
+ * the charges so flicking the switch never rewrites a fee mid-edit.
+ */
+export const deliveryAreaSchema = z
+  .object({
+    ownerDeliveryOn: z.boolean().optional(),
+    shopLat: z.number().min(-90).max(90).optional(),
+    shopLng: z.number().min(-180).max(180).optional(),
+  })
+  .refine((value) => (value.shopLat === undefined) === (value.shopLng === undefined), {
+    message: 'Location needs both latitude and longitude',
+  });
+
 export const tradingTermsSchema = z.object({
   ownerClosed: z.boolean(),
 });
@@ -452,6 +466,9 @@ export const orderSchema = z
     idempotencyKey: z.string().uuid().optional(),
     /** The language the shopper was reading in, so the shop can write back in it. */
     locale: z.enum(['en', 'bn', 'hi']).optional(),
+    /** Where the delivery goes, from the customer's phone GPS. Delivery only. */
+    deliveryLat: z.number().min(-90).max(90).optional(),
+    deliveryLng: z.number().min(-180).max(180).optional(),
   })
   // Only a delivery needs somewhere to be delivered to. Demanding an address
   // from somebody walking in to collect would be asking for nothing.
@@ -792,7 +809,7 @@ export const subscriptionSchema = z.object({
  * so Halkhata needs no second service; the client resizes before upload and
  * this is the backstop.
  */
-const imageDataSchema = z
+export const imageDataSchema = z
   .string()
   .trim()
   .max(400_000, 'Image is too large — please choose a smaller photo')
