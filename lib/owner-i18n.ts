@@ -65,6 +65,15 @@ type OwnerDictionary = {
 
   voiceTitle: string;
   voiceIdle: string;
+  /** The AI mic: say every item, then tap stop. */
+  smartVoiceIdle: string;
+  smartVoiceRecording: string;
+  smartVoiceWorking: string;
+  /** "{n}" is the number of items filled in. */
+  smartVoiceAdded: string;
+  smartVoiceNone: string;
+  smartVoiceFailed: string;
+  smartVoiceNoMic: string;
   voiceListening: string;
   voiceExampleAdd: string;
   voiceExampleOut: string;
@@ -827,6 +836,13 @@ export const OWNER_DICTIONARIES: Record<Locale, OwnerDictionary> = {
 
     voiceTitle: 'Manage items by voice',
     voiceIdle: 'Tap the mic, then say one instruction per sentence.',
+    smartVoiceIdle: 'Tap the mic and say all your items — name, amount and price. Tap again when done.',
+    smartVoiceRecording: 'Listening… tap again when you have finished.',
+    smartVoiceWorking: 'Understanding what you said…',
+    smartVoiceAdded: '{n} items filled in below. Check them, then Save.',
+    smartVoiceNone: 'No items were heard. Please try again, a little slower.',
+    smartVoiceFailed: 'Could not understand the recording. Please try again or type the items.',
+    smartVoiceNoMic: 'Please allow the microphone for this app, then try again.',
     voiceListening: 'Listening… add a price, mark out of stock, or remove.',
     voiceExampleAdd: '“rice 1 kg 100”',
     voiceExampleOut: '“rice out of stock”',
@@ -1458,6 +1474,13 @@ export const OWNER_DICTIONARIES: Record<Locale, OwnerDictionary> = {
 
     voiceTitle: 'কথা বলে জিনিস সামলান',
     voiceIdle: 'মাইকে চাপ দিন, তারপর এক বাক্যে একটি নির্দেশ বলুন।',
+    smartVoiceIdle: 'মাইকে চাপ দিন, তারপর সব জিনিস বলুন — নাম, পরিমাণ আর দাম। শেষ হলে আবার চাপ দিন।',
+    smartVoiceRecording: 'শুনছি… বলা শেষ হলে আবার চাপ দিন।',
+    smartVoiceWorking: 'আপনার কথা বুঝছি…',
+    smartVoiceAdded: 'নিচে {n}টি জিনিস লেখা হয়েছে। দেখে নিয়ে সেভ করুন।',
+    smartVoiceNone: 'কোনো জিনিস শোনা যায়নি। আর একটু ধীরে আবার বলুন।',
+    smartVoiceFailed: 'রেকর্ডিং বোঝা গেল না। আবার বলুন, বা লিখে দিন।',
+    smartVoiceNoMic: 'এই অ্যাপকে মাইক্রোফোন ব্যবহারের অনুমতি দিন, তারপর আবার চেষ্টা করুন।',
     voiceListening: 'শুনছি… দাম যোগ করুন, শেষ বলুন, বা মুছে দিন।',
     voiceExampleAdd: '“চাল ১ কেজি ১০০”',
     voiceExampleOut: '“চাল শেষ”',
@@ -2073,6 +2096,13 @@ export const OWNER_DICTIONARIES: Record<Locale, OwnerDictionary> = {
 
     voiceTitle: 'बोलकर सामान संभालें',
     voiceIdle: 'माइक दबाइए, फिर एक बार में एक बात बोलिए।',
+    smartVoiceIdle: 'माइक दबाइए और सारे सामान बोलिए — नाम, मात्रा और दाम। बोलकर फिर से दबाइए।',
+    smartVoiceRecording: 'सुन रहे हैं… बोलना पूरा हो तो फिर से दबाइए।',
+    smartVoiceWorking: 'आपकी बात समझ रहे हैं…',
+    smartVoiceAdded: 'नीचे {n} सामान भर दिए गए हैं। देखकर सेव कीजिए।',
+    smartVoiceNone: 'कोई सामान सुनाई नहीं दिया। थोड़ा धीरे फिर से बोलिए।',
+    smartVoiceFailed: 'रिकॉर्डिंग समझ नहीं आई। फिर से बोलिए या लिख दीजिए।',
+    smartVoiceNoMic: 'इस ऐप को माइक्रोफ़ोन की अनुमति दीजिए, फिर दोबारा कोशिश कीजिए।',
     voiceListening: 'सुन रहे हैं… दाम जोड़िए, खत्म बताइए, या हटाइए।',
     voiceExampleAdd: '“चावल 1 किलो 100”',
     voiceExampleOut: '“चावल खत्म”',

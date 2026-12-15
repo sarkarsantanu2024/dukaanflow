@@ -14,6 +14,7 @@ import { Spinner } from '@/components/ui/Spinner';
 import { useToast } from '@/components/ui/Toast';
 import { useConfirm } from '@/components/ui/useConfirm';
 import { VoiceItemAdder } from './VoiceItemAdder';
+import { SmartVoiceAdder, type SmartDraft } from './SmartVoiceAdder';
 import { PhotoItemAdder, type Identified } from './PhotoItemAdder';
 import {
   alreadyOwned,
@@ -618,7 +619,14 @@ export function ItemsManager({
    * it at, and reads all three before saving. What they said always wins over
    * what the catalogue guesses — the whole point of saying it was to say it.
    */
-  function applySpokenDraft(spoken: { name: string; unit: string; pricePaise: number | null }) {
+  function applySpokenDraft(spoken: {
+    name: string;
+    unit: string;
+    pricePaise: number | null;
+    /** The AI mic gives real translations; the older mic leaves these out. */
+    nameBn?: string;
+    nameHi?: string;
+  }) {
     const known = suggestNames(spoken.name);
     const suggestion = catalogue.find(
       (entry) =>
@@ -632,8 +640,8 @@ export function ItemsManager({
 
     const spokenRow: NewItem = {
       name: spoken.name,
-      nameBn: known?.bn ?? '',
-      nameHi: known?.hi ?? '',
+      nameBn: spoken.nameBn || known?.bn || '',
+      nameHi: spoken.nameHi || known?.hi || '',
       price: pricePaise === null ? '' : paiseToInput(pricePaise),
       unit: spoken.unit || suggestion?.unit || '',
       // All three names, not just what was said. The Bengali and Hindi forms
@@ -2068,12 +2076,20 @@ export function ItemsManager({
       onClose={() => setDrawer(null)}
     >
       <div className="space-y-4">
-        <VoiceItemAdder
+        {/* The AI mic when the server has a model; the older mic otherwise. */}
+        <SmartVoiceAdder
           slug={slug}
-          items={items}
           locale={locale}
-          lean={lean}
-          onDraft={applySpokenDraft}
+          onItems={(spoken: SmartDraft[]) => spoken.forEach((item) => applySpokenDraft(item))}
+          fallback={
+            <VoiceItemAdder
+              slug={slug}
+              items={items}
+              locale={locale}
+              lean={lean}
+              onDraft={applySpokenDraft}
+            />
+          }
         />
         {/* Add from a packet photo — the third way to add, beside speaking and
             typing, and now living in the same sheet rather than as a lone
