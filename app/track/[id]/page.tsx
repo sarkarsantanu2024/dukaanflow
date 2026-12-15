@@ -44,13 +44,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const title = `${order.shop.name} — বিল ${formatPaise(order.totalAmountPaise)}`;
   const description = 'Your bill. Tap to see it or save it as a PDF.';
-  const image = { url: `/shop/${order.shop.slug}/opengraph-image`, width: 1200, height: 630 };
+  // The picture itself is `opengraph-image.tsx` beside this page: the shop's card.
   return {
     title,
     description,
     robots,
-    openGraph: { title, description, images: [image], type: 'website' },
-    twitter: { card: 'summary_large_image', title, description, images: [image.url] },
+    openGraph: { title, description, type: 'website' },
+    twitter: { card: 'summary_large_image', title, description },
   };
 }
 
