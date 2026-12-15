@@ -13,6 +13,7 @@ type OfferedType = (typeof SHOP_TYPES)[number];
 
 export const SHOP_TYPE_EMOJI: Record<OfferedType, string> = {
   GROCERY: '🛒',
+  RESTAURANT: '🍛',
   SWEET_SHOP: '🍬',
   MEAT_FISH: '🐟',
   STATIONERY: '📚',
@@ -25,6 +26,7 @@ export const SHOP_TYPE_EMOJI: Record<OfferedType, string> = {
 export const SHOP_TYPE_NAMES: Record<Locale, Record<OfferedType, string>> = {
   en: {
     GROCERY: 'Grocery / Kirana',
+    RESTAURANT: 'Small restaurant / dhaba',
     SWEET_SHOP: 'Sweet shop',
     MEAT_FISH: 'Meat & fish',
     STATIONERY: 'Stationery & xerox',
@@ -35,6 +37,7 @@ export const SHOP_TYPE_NAMES: Record<Locale, Record<OfferedType, string>> = {
   },
   bn: {
     GROCERY: 'মুদির দোকান',
+    RESTAURANT: 'ছোট রেস্টুরেন্ট / ধাবা',
     SWEET_SHOP: 'মিষ্টির দোকান',
     MEAT_FISH: 'মাছ ও মাংস',
     STATIONERY: 'স্টেশনারি ও জেরক্স',
@@ -45,6 +48,7 @@ export const SHOP_TYPE_NAMES: Record<Locale, Record<OfferedType, string>> = {
   },
   hi: {
     GROCERY: 'किराना दुकान',
+    RESTAURANT: 'छोटा रेस्टोरेंट / ढाबा',
     SWEET_SHOP: 'मिठाई की दुकान',
     MEAT_FISH: 'मछली और मांस',
     STATIONERY: 'स्टेशनरी और ज़ेरॉक्स',

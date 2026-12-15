@@ -107,8 +107,21 @@ function Flower(props: IconProps) {
   );
 }
 
+/** A plate with fork and spoon: the small restaurant or dhaba. */
+function Plate(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="12" r="5.5" />
+      <circle cx="12" cy="12" r="2.8" />
+      <path d="M3 4v5a1.5 1.5 0 0 0 3 0V4M4.5 9v11" />
+      <path d="M19.5 4c-1.4 0-2.2 1.8-2.2 4s.8 3.2 2.2 3.2V20" />
+    </Svg>
+  );
+}
+
 export const BUSINESS_ICON: Record<BusinessSlug, (props: IconProps) => React.ReactElement> = {
   grocery: Basket,
+  restaurant: Plate,
   'roll-momo': Dumpling,
   'home-kitchen': Pot,
   'sweet-shop': Sweet,

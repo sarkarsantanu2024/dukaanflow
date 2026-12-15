@@ -11,6 +11,8 @@ import { MOST_PER_LINE, QUANTITY_DP, roundQuantity } from './units';
  */
 export const SHOP_TYPES = [
   'GROCERY',
+  // Offered again from 2026-12-15 as the small restaurant / dhaba.
+  'RESTAURANT',
   'SWEET_SHOP',
   'MEAT_FISH',
   'STATIONERY',
@@ -32,9 +34,9 @@ export const SHOP_TYPE_LABELS: Record<ShopType, string> = {
   PUJA_FLOWER: 'Flowers & Puja Items',
   ROLL_MOMO: 'Roll & Momo',
   HOME_KITCHEN: 'Home Kitchen',
+  RESTAURANT: 'Small Restaurant / Dhaba',
   OTHER: 'Other',
   // Retired 2026-09-28 — not offered in the console.
-  RESTAURANT: 'Restaurant',
   TEA_STALL: 'Tea Stall',
   BAKERY: 'Bakery',
   STREET_FOOD: 'Street Food',
@@ -484,13 +486,34 @@ export const orderSchema = z
  * — and is restricted to https so a subscription can never be recorded against
  * something we would then post a customer's order to in the clear.
  */
+const PUSH_HOSTS = [
+  'fcm.googleapis.com',
+  'android.googleapis.com',
+  'updates.push.services.mozilla.com',
+  'web.push.apple.com',
+];
+
+export function isPushServiceUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || url.port !== '') return false;
+    const host = url.hostname.toLowerCase();
+    return PUSH_HOSTS.includes(host) || host.endsWith('.notify.windows.com') || host.endsWith('.push.apple.com');
+  } catch {
+    return false;
+  }
+}
+
 export const pushSubscribeSchema = z.object({
   endpoint: z
     .string()
     .trim()
     .url('That is not a push endpoint')
     .max(600)
-    .refine((value) => value.startsWith('https://'), 'Push endpoints must be https'),
+    .refine((value) => value.startsWith('https://'), 'Push endpoints must be https')
+    // Only the real browser push services. Our server POSTs to this URL, so an
+    // open field would let anybody point it at any address on the internet.
+    .refine(isPushServiceUrl, 'That is not a push endpoint'),
   keys: z.object({
     p256dh: z.string().trim().min(1).max(200),
     auth: z.string().trim().min(1).max(100),

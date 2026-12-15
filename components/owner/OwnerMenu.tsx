@@ -31,7 +31,9 @@ import {
   ChevronRightIcon,
   PhoneIcon,
   SignOutIcon,
+  TrashIcon,
 } from '@/components/ui/Icon';
+import { DeleteShopCard } from './DeleteShopCard';
 import { Spinner } from '@/components/ui/Spinner';
 import { MoreDrawer, type MenuPage, type OwnerSettings } from './MoreDrawer';
 import { MenuGroup, MenuRow } from './MenuRow';
@@ -68,7 +70,7 @@ export function OwnerMenu({
   const support = supportDetails();
   const [confirmingSignOut, setConfirmingSignOut] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [page, setPage] = useState<'main' | MenuPage>('main');
+  const [page, setPage] = useState<'main' | MenuPage | 'delete'>('main');
   const m = menuText(locale);
 
   function close() {
@@ -108,7 +110,15 @@ export function OwnerMenu({
   }
 
   const pageTitle =
-    page === 'notice' ? t.noticeTitle : page === 'delivery' ? deliveryText(locale).title : page === 'photos' ? t.photosTitle : t.appMenuTitle;
+    page === 'notice'
+      ? t.noticeTitle
+      : page === 'delivery'
+        ? deliveryText(locale).title
+        : page === 'photos'
+          ? t.photosTitle
+          : page === 'delete'
+            ? m.deleteTitle
+            : t.appMenuTitle;
 
   return (
     // A SIDE DRAWER FROM THE RIGHT (2026-12, by request): it slides in from
@@ -154,6 +164,7 @@ export function OwnerMenu({
             />
           )}
           {page === 'photos' && <OwnerPhotos slug={slug} locale={locale} />}
+          {page === 'delete' && <DeleteShopCard slug={slug} locale={locale} />}
         </div>
       ) : (
         <div className="space-y-6">
@@ -258,6 +269,14 @@ export function OwnerMenu({
                 onClick={() => setConfirmingSignOut(true)}
               />
             )}
+
+            <MenuRow
+              icon={TrashIcon}
+              tone="slate"
+              title={m.deleteRow}
+              subtitle={m.deleteRowSub}
+              onClick={() => setPage('delete')}
+            />
           </MenuGroup>
         </div>
       )}

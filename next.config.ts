@@ -98,12 +98,19 @@ const nextConfig: NextConfig = {
           // `microphone=(self)`, not `()`: voice entry and voice ordering need
           // the mic on our own origin, and an empty allowlist blocks it for
           // everyone including us — no site permission toggle can override a
-          // Permissions-Policy header. Camera and geolocation stay off, and
-          // `self` still denies every embedded third-party frame.
+          // Permissions-Policy header. `self` still denies every embedded
+          // third-party frame.
+          //
+          // GEOLOCATION IS `(self)` SINCE 2026-12-15. It was `()`, which
+          // silently blocked the 2 km delivery check: the owner could not save
+          // the shop's location and no customer could share theirs, so every
+          // delivery order was refused. Camera stays off: photos and barcodes
+          // come through a file input, which needs no camera permission.
           {
             key: "Permissions-Policy",
-            value: "camera=(), microphone=(self), geolocation=()",
+            value: "camera=(), microphone=(self), geolocation=(self)",
           },
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
         ],
       },
     ];

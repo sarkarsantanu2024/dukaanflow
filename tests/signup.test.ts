@@ -48,7 +48,9 @@ describe('owner signup', () => {
   it('needs the kind of shop, from the offered list', () => {
     const { type: _type, ...noType } = base;
     expect(ownerSignupSchema.safeParse(noType).success).toBe(false);
-    expect(ownerSignupSchema.safeParse({ ...base, type: 'RESTAURANT' }).success).toBe(false);
+    // A retired kind is refused; the small restaurant is offered again (2026-12-15).
+    expect(ownerSignupSchema.safeParse({ ...base, type: 'TEA_STALL' }).success).toBe(false);
+    expect(ownerSignupSchema.safeParse({ ...base, type: 'RESTAURANT' }).success).toBe(true);
   });
 
   it('needs a name of at least two letters', () => {

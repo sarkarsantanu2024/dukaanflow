@@ -65,6 +65,17 @@ export async function POST(request: Request) {
     locale,
   } = parsed.data;
 
+  // Per-IP alone lets a script on rotating addresses hold a shop's stock in
+  // fake pending orders. A real household places a handful of orders a day at
+  // one shop, and a small shop does not take 150 online orders in an hour.
+  const [perPhone, perShop] = await Promise.all([
+    rateLimit(`order-phone:${shopSlug}:${customerPhone}`, 8, 30 * 60 * 1000),
+    rateLimit(`order-shop:${shopSlug}`, 150, 60 * 60 * 1000),
+  ]);
+  if (!perPhone.ok || !perShop.ok) {
+    return fail('Too many orders right now. Please wait a few minutes and try again.', 429);
+  }
+
   /**
    * Already placed? Hand back the order that exists rather than making a second.
    *

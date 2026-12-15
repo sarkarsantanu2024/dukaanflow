@@ -70,11 +70,18 @@ export default function PrivacyPage() {
         <li>A six-digit sign-in PIN, stored only as a one-way hash. We cannot read it back.</li>
         <li>Sales rung up at the counter, and the credit book (khata) entries the shopkeeper
           writes.</li>
+        <li>The shop&rsquo;s location, taken from the phone&rsquo;s GPS only when the shopkeeper
+          taps &ldquo;Save location&rdquo; to switch on home delivery. It is used to check that a
+          delivery address is within reach of the shop.</li>
+        <li>A shop photo and an owner photo, if the shopkeeper adds them.</li>
       </ul>
       <p>From a customer, when an order is placed:</p>
       <ul>
         <li>Name, mobile number and the locality (para) they are in.</li>
         <li>A delivery address, only when the order is for delivery.</li>
+        <li>For a delivery order, the phone&rsquo;s location, only if the customer allows it. It
+          is used to check the address is within the shop&rsquo;s delivery distance, and is
+          shown to that shop so the order reaches the right door.</li>
         <li>What was ordered, and what it came to.</li>
       </ul>
       <p>
@@ -83,9 +90,13 @@ export default function PrivacyPage() {
         that device and nothing else.
       </p>
       <p>
-        <strong>Voice.</strong> Adding items by speaking uses your own browser&rsquo;s speech
-        recognition. What you say is handled by your browser and its operating system; we receive
-        only the text it produces, and we do not store the audio.
+        <strong>Voice, camera and AI helpers (shopkeepers only).</strong> The owner app can add
+        items from what the shopkeeper says or photographs, and can write item names in Bengali
+        and Hindi. To do this, the short voice recording or its text, the item photo, or the item
+        names are sent to an AI service — Google (Gemini) or Anthropic (Claude) — which returns
+        the item list. This happens only when the shopkeeper presses the microphone or camera
+        button; the microphone and camera are never used otherwise. We do not keep the recording,
+        and nothing a customer types or says is sent to these services.
       </p>
 
       <h2>What we do not do</h2>
@@ -123,7 +134,8 @@ export default function PrivacyPage() {
       <h2>Who else touches it</h2>
       <p>
         Only the services that have to, and only so the product can run: our hosting and database
-        providers, the browser vendor&rsquo;s push service when a notification is sent, and —
+        providers, the browser vendor&rsquo;s push service when a notification is sent, Google and
+        Anthropic for the shopkeeper&rsquo;s voice, photo and name helpers described above, and —
         for visits to our marketing pages only — Meta and Google, as described above. We do
         not pass information to anyone else except where the law requires it.
       </p>
@@ -148,6 +160,11 @@ export default function PrivacyPage() {
         any time, without asking us. Beyond that, you can ask us to give you a copy of what we
         hold about you, correct it, or delete it. Write to us at the number below and we will act
         on it as quickly as we can.
+      </p>
+      <p>
+        A shopkeeper can also delete their shop and all of its data themselves, inside the app:
+        Menu → Delete my shop. The steps are on the <a href="/delete-account">delete account
+        page</a>.
       </p>
       <p>
         Deleting a shop&rsquo;s data cannot be undone, and it removes the shop&rsquo;s own

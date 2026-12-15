@@ -12,8 +12,14 @@ export async function POST(request: Request) {
 
   // 8 attempts per 10 minutes per IP — enough for a fat-fingered admin,
   // far too slow to brute-force a real password.
-  const limit = await rateLimit(`login:${clientIp(request)}`, 8, 10 * 60 * 1000);
-  if (!limit.ok) return fail('Too many attempts. Please wait and try again.', 429);
+  // Plus one bucket for the whole console, whatever the address: the admin
+  // password may be as short as four characters, so guesses spread over many
+  // IPs must hit a ceiling too. 40 an hour is far more than one person mistypes.
+  const [limit, global] = await Promise.all([
+    rateLimit(`login:${clientIp(request)}`, 8, 10 * 60 * 1000),
+    rateLimit('login:all', 40, 60 * 60 * 1000),
+  ]);
+  if (!limit.ok || !global.ok) return fail('Too many attempts. Please wait and try again.', 429);
 
   const parsed = loginSchema.safeParse(await readJson(request));
   if (!parsed.success) return invalid(parsed.error);

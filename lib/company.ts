@@ -26,7 +26,7 @@ export const COMPANY = {
    * first question in any dispute. UPDATE IT when the wording changes — not
    * when a price or a plan does, which those pages point at rather than quote.
    */
-  policiesUpdated: '9 September 2026',
+  policiesUpdated: '15 December 2026',
 } as const;
 
 /** "Kolkata, West Bengal, India" — the address line, assembled once. */

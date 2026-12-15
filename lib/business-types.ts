@@ -25,6 +25,7 @@ import type { Words } from './marketing-copy';
 
 export type BusinessSlug =
   | 'grocery'
+  | 'restaurant'
   | 'roll-momo'
   | 'home-kitchen'
   | 'sweet-shop'
@@ -97,6 +98,42 @@ export const BUSINESSES: Business[] = [
         en: 'Low-stock alerts and a supplier list on WhatsApp',
         bn: 'স্টক কমলে খবর, আর সাপ্লায়ারের তালিকা হোয়াটসঅ্যাপে',
         hi: 'स्टॉक कम होने पर सूचना, और सप्लायर की लिस्ट व्हाट्सएप पर',
+      },
+    ],
+  },
+  {
+    // Brought back 2026-12-15, by request, as the SMALL restaurant: a dhaba,
+    // a pice hotel, a family eatery with a few tables. Not a chain.
+    slug: 'restaurant',
+    type: 'RESTAURANT',
+    hasDemo: false,
+    demoName: 'Demo Restaurant',
+    name: { en: 'Small restaurants & dhabas', bn: 'ছোট রেস্টুরেন্ট ও ধাবা', hi: 'छोटे रेस्टोरेंट और ढाबे' },
+    headline: {
+      en: 'Table and parcel orders on one phone, without a waiter running',
+      bn: 'টেবিল আর পার্সেলের অর্ডার এক ফোনে, ওয়েটারের ছোটাছুটি ছাড়াই',
+      hi: 'टेबल और पार्सल के ऑर्डर एक फ़ोन पर, वेटर की भागदौड़ के बिना',
+    },
+    lead: {
+      en: 'Customers scan the QR, pick from your menu and order a parcel or home delivery. You hear every order, mark it ready, and send the bill on WhatsApp.',
+      bn: 'খদ্দের QR স্ক্যান করে আপনার মেনু থেকে বেছে পার্সেল বা হোম ডেলিভারির অর্ডার দেন। প্রতিটা অর্ডার শুনতে পান, তৈরি হলে জানিয়ে দিন, বিল পাঠান হোয়াটসঅ্যাপে।',
+      hi: 'ग्राहक QR स्कैन करके आपके मेन्यू से चुनकर पार्सल या होम डिलीवरी का ऑर्डर देते हैं। हर ऑर्डर सुनाई देता है, तैयार होने पर बताइए, बिल व्हाट्सएप पर भेजिए।',
+    },
+    points: [
+      {
+        en: 'Thalis, biryani, curries, Chinese, rolls, breads and drinks — added for you at setup',
+        bn: 'থালি, বিরিয়ানি, কারি, চাইনিজ, রোল, রুটি আর পানীয় — সেটআপে আমরাই তুলে দিই',
+        hi: 'थाली, बिरयानी, करी, चाइनीज़, रोल, रोटी और ड्रिंक — सेटअप में हम जोड़ देते हैं',
+      },
+      {
+        en: 'Today’s special in a tap, and sold-out dishes hidden at once',
+        bn: 'আজকের স্পেশাল এক চাপে, আর শেষ হয়ে যাওয়া পদ সঙ্গে সঙ্গে লুকিয়ে ফেলুন',
+        hi: 'आज का स्पेशल एक टैप में, और ख़त्म हुई डिश तुरंत छिपाइए',
+      },
+      {
+        en: 'Home delivery within 2 km, switched on and off by you',
+        bn: '২ কিমির মধ্যে হোম ডেলিভারি, চালু-বন্ধ আপনার হাতে',
+        hi: '2 किमी तक होम डिलीवरी, चालू-बंद आपके हाथ में',
       },
     ],
   },

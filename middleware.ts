@@ -78,6 +78,10 @@ export async function middleware(request: NextRequest) {
 
   /* ---------------- Super Admin ---------------- */
   if (pathname === '/admin/login') {
+    // `stale` comes from app/admin/(console)/layout.tsx: the cookie's signature
+    // is fine but the password has changed since. Bouncing back to /admin
+    // here would loop for ever, so show the form.
+    if (request.nextUrl.searchParams.has('stale')) return NextResponse.next();
     if (await isAdmin(request)) return NextResponse.redirect(new URL('/admin', request.url));
     return NextResponse.next();
   }

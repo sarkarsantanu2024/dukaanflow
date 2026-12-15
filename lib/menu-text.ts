@@ -14,6 +14,17 @@ const TEXT = {
     noticeShowing: 'Showing now',
     noticeLater: 'Starts later',
     noticeEnded: 'Ended',
+    deleteRow: 'Delete my shop',
+    deleteRowSub: 'Remove the shop and all its data',
+    deleteTitle: 'Delete my shop',
+    deleteWarn:
+      'This removes your shop page, every item, order, khata, customer and photo for ever. Customers will no longer be able to order. This cannot be undone.',
+    deleteTypeLabel: 'Type DELETE to confirm',
+    deletePinLabel: 'Your 6-digit PIN',
+    deleteButton: 'Delete shop for ever',
+    deleteDone: 'Your shop has been deleted.',
+    deleteDemo: 'The demo shop cannot be deleted.',
+    deleteWrongPin: 'Incorrect PIN',
   },
   bn: {
     back: 'ফিরে যান',
@@ -22,6 +33,17 @@ const TEXT = {
     noticeShowing: 'এখন দেখাচ্ছে',
     noticeLater: 'পরে শুরু হবে',
     noticeEnded: 'শেষ হয়ে গেছে',
+    deleteRow: 'আমার দোকান মুছে দিন',
+    deleteRowSub: 'দোকান আর তার সব তথ্য মুছে যাবে',
+    deleteTitle: 'আমার দোকান মুছে দিন',
+    deleteWarn:
+      'আপনার দোকানের পাতা, সব জিনিস, অর্ডার, খাতা, খদ্দের আর ছবি চিরকালের মতো মুছে যাবে। খদ্দেররা আর অর্ডার দিতে পারবেন না। এটা আর ফেরানো যাবে না।',
+    deleteTypeLabel: 'নিশ্চিত করতে DELETE লিখুন',
+    deletePinLabel: 'আপনার ৬ সংখ্যার PIN',
+    deleteButton: 'দোকান চিরকালের মতো মুছুন',
+    deleteDone: 'আপনার দোকান মুছে দেওয়া হয়েছে।',
+    deleteDemo: 'ডেমো দোকান মোছা যায় না।',
+    deleteWrongPin: 'PIN ভুল',
   },
   hi: {
     back: 'वापस',
@@ -30,6 +52,17 @@ const TEXT = {
     noticeShowing: 'अभी दिख रही है',
     noticeLater: 'बाद में शुरू होगी',
     noticeEnded: 'ख़त्म हो गई',
+    deleteRow: 'मेरी दुकान हटाएँ',
+    deleteRowSub: 'दुकान और उसका सारा डेटा हट जाएगा',
+    deleteTitle: 'मेरी दुकान हटाएँ',
+    deleteWarn:
+      'आपकी दुकान का पेज, सारे सामान, ऑर्डर, खाता, ग्राहक और फ़ोटो हमेशा के लिए हट जाएँगे। ग्राहक फिर ऑर्डर नहीं दे पाएँगे। यह वापस नहीं होगा।',
+    deleteTypeLabel: 'पक्का करने के लिए DELETE लिखें',
+    deletePinLabel: 'आपका 6 अंकों का PIN',
+    deleteButton: 'दुकान हमेशा के लिए हटाएँ',
+    deleteDone: 'आपकी दुकान हटा दी गई है।',
+    deleteDemo: 'डेमो दुकान हटाई नहीं जा सकती।',
+    deleteWrongPin: 'PIN गलत है',
   },
 } as const;
 

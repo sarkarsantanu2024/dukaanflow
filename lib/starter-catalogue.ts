@@ -795,7 +795,17 @@ const RESTAURANT: StarterItem[] = [
   { name: 'Chicken Tikka', nameBn: 'চিকেন টিক্কা', nameHi: 'चिकन टिक्का', unit: '1 plate', pricePaise: 18000, category: 'Non-veg' },
   { name: 'Egg Curry', nameBn: 'ডিমের ঝোল', nameHi: 'अंडा करी', unit: '1 plate', pricePaise: 7000, category: 'Non-veg' },
 
-  // Meals
+  // Meals — thalis first: the small restaurant's lunch is a thali.
+  { name: 'Veg Thali', nameBn: 'ভেজ থালি', nameHi: 'वेज थाली', unit: '1 plate', pricePaise: 9000, category: 'Meals' },
+  { name: 'Egg Thali', nameBn: 'ডিম থালি', nameHi: 'अंडा थाली', unit: '1 plate', pricePaise: 11000, category: 'Meals' },
+  { name: 'Fish Thali', nameBn: 'মাছের থালি', nameHi: 'मछली थाली', unit: '1 plate', pricePaise: 15000, category: 'Meals' },
+  { name: 'Chicken Thali', nameBn: 'চিকেন থালি', nameHi: 'चिकन थाली', unit: '1 plate', pricePaise: 16000, category: 'Meals' },
+  { name: 'Mutton Thali', nameBn: 'মাটন থালি', nameHi: 'मटन थाली', unit: '1 plate', pricePaise: 24000, category: 'Meals' },
+  { name: 'Luchi', nameBn: 'লুচি', nameHi: 'लूची', unit: '4 pc', pricePaise: 3000, category: 'Meals' },
+  { name: 'Aloo Dum', nameBn: 'আলুর দম', nameHi: 'दम आलू', unit: '1 plate', pricePaise: 5000, category: 'Meals' },
+  { name: 'Paneer Butter Masala', nameBn: 'পনির বাটার মশলা', nameHi: 'पनीर बटर मसाला', unit: '1 plate', pricePaise: 16000, category: 'Meals' },
+  { name: 'Jeera Rice', nameBn: 'জিরা রাইস', nameHi: 'जीरा राइस', unit: '1 plate', pricePaise: 7000, category: 'Meals' },
+  { name: 'Mughlai Paratha', nameBn: 'মোগলাই পরোটা', nameHi: 'मुगलई पराठा', unit: '1 pc', pricePaise: 9000, category: 'Meals' },
   { name: 'Roti', nameBn: 'রুটি', nameHi: 'रोटी', unit: '1 pc', pricePaise: 1000, category: 'Meals' },
   { name: 'Butter Naan', nameBn: 'বাটার নান', nameHi: 'बटर नान', unit: '1 pc', pricePaise: 3500, category: 'Meals' },
   { name: 'Paratha', nameBn: 'পরোটা', nameHi: 'पराठा', unit: '1 pc', pricePaise: 2000, category: 'Meals' },
@@ -930,8 +940,7 @@ const MEAT_FISH: StarterItem[] = [
 ];
 
 /** The stationery counter near a school, and the photocopy machine in it. */
-const STATIONERY: StarterItem[] = [
-  ...groceryAisles('Stationery'),
+const STATIONERY_OWN: StarterItem[] = [
   { name: 'Ball Pen Box', nameBn: 'বল পেনের বাক্স', nameHi: 'बॉल पेन का डिब्बा', unit: '1 box', pricePaise: 10000, category: 'Stationery' },
   { name: 'Gel Pen', nameBn: 'জেল পেন', nameHi: 'जेल पेन', unit: '1 pc', pricePaise: 1000, category: 'Stationery' },
   { name: 'Geometry Box', nameBn: 'জ্যামিতি বাক্স', nameHi: 'ज्योमेट्री बॉक्स', unit: '1 pc', pricePaise: 8000, category: 'Stationery' },
@@ -953,6 +962,19 @@ const STATIONERY: StarterItem[] = [
   { name: 'Photocopy', nameBn: 'ফটোকপি', nameHi: 'फ़ोटोकॉपी', unit: '1 pc', pricePaise: 200, category: 'Services' },
   { name: 'Colour Print', nameBn: 'রঙিন প্রিন্ট', nameHi: 'कलर प्रिंट', unit: '1 pc', pricePaise: 1000, category: 'Services' },
   { name: 'Lamination', nameBn: 'ল্যামিনেশন', nameHi: 'लेमिनेशन', unit: '1 pc', pricePaise: 3000, category: 'Services' },
+];
+
+/**
+ * The grocery list's stationery aisle, plus the shop's own. Where both carry
+ * an item (stapler, geometry box, drawing book) the stationery shop's version
+ * wins — it used to list them twice, and two rows with one name and unit
+ * cannot both be saved to a shop.
+ */
+const STATIONERY: StarterItem[] = [
+  ...groceryAisles('Stationery').filter(
+    (item) => !STATIONERY_OWN.some((own) => own.name.toLowerCase() === item.name.toLowerCase()),
+  ),
+  ...STATIONERY_OWN,
 ];
 
 /** Flowers and everything else a puja needs. */
@@ -981,9 +1003,8 @@ const PUJA_FLOWER: StarterItem[] = [
 ];
 
 /**
- * Roll & momo counters share the restaurant list, trimmed to what they sell.
- * The restaurant list itself is no longer offered to any shop type — it is
- * kept only as this list's source.
+ * Roll & momo counters share the restaurant list, trimmed to what they sell —
+ * and not the thalis that were added for the small restaurant (2026-12-15).
  */
 const ROLL_MOMO: StarterItem[] = RESTAURANT.filter((item) =>
   ['Rolls', 'Momo', 'Chinese', 'Beverages'].includes(item.category),
@@ -1001,11 +1022,12 @@ const BY_TYPE: Record<ShopType, StarterItem[]> = {
   MEAT_FISH: MEAT_FISH,
   STATIONERY: STATIONERY,
   PUJA_FLOWER: PUJA_FLOWER,
+  // Offered again 2026-12-15 as the small restaurant / dhaba.
+  RESTAURANT: RESTAURANT,
   // RETIRED 2026-09-28 by the product owner, "to be created later if needed".
   // The enum values stay because Postgres cannot drop one without rebuilding
   // the type; no shop uses them and the console no longer offers them. A dairy
   // is a grocery: its items are in the grocery list.
-  RESTAURANT: [],
   TEA_STALL: [],
   BAKERY: [],
   STREET_FOOD: [],
