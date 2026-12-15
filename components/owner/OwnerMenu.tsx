@@ -25,17 +25,24 @@ import { useRouter } from 'next/navigation';
 import clsx from 'clsx';
 import { Drawer } from '@/components/ui/Drawer';
 import { useToast } from '@/components/ui/Toast';
-import { PhoneIcon, SignOutIcon } from '@/components/ui/Icon';
+import {
+  ArrowLeftIcon,
+  CameraIcon,
+  ChevronRightIcon,
+  PhoneIcon,
+  SignOutIcon,
+} from '@/components/ui/Icon';
 import { Spinner } from '@/components/ui/Spinner';
-import { MoreDrawer, type OwnerSettings } from './MoreDrawer';
+import { MoreDrawer, type MenuPage, type OwnerSettings } from './MoreDrawer';
+import { MenuGroup, MenuRow } from './MenuRow';
+import { NoticeCard } from './NoticeCard';
+import { DeliveryCard } from './DeliveryCard';
 import { OwnerPhotos } from './OwnerPhotos';
 import { ownerDict } from '@/lib/owner-i18n';
+import { menuText } from '@/lib/menu-text';
+import { deliveryText } from '@/lib/delivery-text';
 import { supportDetails } from '@/lib/support';
 import { LOCALE_LABELS, LOCALES, type Locale } from '@/lib/i18n';
-
-function GroupTitle({ children }: { children: React.ReactNode }) {
-  return <h3 className="px-1 pb-1.5 pt-1 text-sm font-semibold text-slate-500">{children}</h3>;
-}
 
 export function OwnerMenu({
   slug,
@@ -61,9 +68,12 @@ export function OwnerMenu({
   const support = supportDetails();
   const [confirmingSignOut, setConfirmingSignOut] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [page, setPage] = useState<'main' | MenuPage>('main');
+  const m = menuText(locale);
 
   function close() {
     setConfirmingSignOut(false);
+    setPage('main');
     onClose();
   }
 
@@ -97,90 +107,133 @@ export function OwnerMenu({
     }
   }
 
+  const pageTitle =
+    page === 'notice' ? t.noticeTitle : page === 'delivery' ? deliveryText(locale).title : page === 'photos' ? t.photosTitle : t.appMenuTitle;
+
   return (
-    // A SIDE DRAWER FROM THE RIGHT (2026-12, by request), not a pop-up in the
-    // middle of the screen: it slides in from the side the Menu button is on,
-    // and a tap on the shaded part of the screen, Escape or the phone's back
-    // button closes it.
-    <Drawer open={open} title={t.appMenuTitle} onClose={close} closeOnBack side>
-      <div className="space-y-5">
-        {/* Whose shop this is, the way every phone's side menu opens: the
-            picture and the name first. */}
-        <div className="flex items-center gap-3 rounded-2xl bg-card p-3 shadow-sm ring-1 ring-slate-200">
-          {ownerImageData ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={ownerImageData} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" />
-          ) : (
-            <span
-              aria-hidden
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-xl font-semibold text-brand-800"
-            >
-              {shopName.trim().charAt(0).toUpperCase()}
-            </span>
+    // A SIDE DRAWER FROM THE RIGHT (2026-12, by request): it slides in from
+    // the side the Menu button is on, and a tap on the shaded part of the
+    // screen, Escape or the phone's back button closes it.
+    //
+    // A LIST, AND PAGES BEHIND IT (2026-12). Owners said the Menu looked busy
+    // and not professional. Every setting is now one row of the same shape;
+    // the notice, delivery and photos each open their own page here, with a
+    // back arrow, the way a phone's own settings app works.
+    <Drawer open={open} title={pageTitle} onClose={close} closeOnBack side>
+      {page !== 'main' ? (
+        <div className="space-y-4">
+          <button
+            type="button"
+            onClick={() => setPage('main')}
+            className="-ml-1 inline-flex items-center gap-1.5 rounded-lg px-1 py-1 text-sm font-semibold text-brand-700 hover:bg-brand-50"
+          >
+            <ArrowLeftIcon className="h-4 w-4" />
+            {m.back}
+          </button>
+
+          {page === 'notice' && (
+            <NoticeCard
+              slug={slug}
+              locale={locale}
+              noticeText={settings.noticeText}
+              noticeFrom={settings.noticeFrom}
+              noticeTo={settings.noticeTo}
+              onDone={() => setPage('main')}
+            />
           )}
-          <p className="min-w-0 flex-1 truncate text-base font-semibold text-slate-900">{shopName}</p>
+          {page === 'delivery' && (
+            <DeliveryCard
+              slug={slug}
+              locale={locale}
+              deliveryEnabled={settings.deliveryEnabled}
+              ownerDeliveryOn={settings.ownerDeliveryOn}
+              hasShopLocation={settings.hasShopLocation}
+              deliveryFeePaise={settings.deliveryFeePaise}
+              freeDeliveryAbovePaise={settings.freeDeliveryAbovePaise}
+              minOrderPaise={settings.minOrderPaise}
+            />
+          )}
+          {page === 'photos' && <OwnerPhotos slug={slug} locale={locale} />}
         </div>
-
-        {/* MY SHOP — the plan, voice announcement, notice and delivery rows,
-            exactly as they were under the gear. */}
-        <section>
-          <GroupTitle>{t.menuShopGroup}</GroupTitle>
-          <div className="overflow-hidden rounded-xl ring-1 ring-slate-200">
-            <MoreDrawer slug={slug} locale={locale} settings={settings} open onClose={close} />
-          </div>
-          <div className="mt-2">
-            <OwnerPhotos slug={slug} locale={locale} />
-          </div>
-        </section>
-
-        {/* LANGUAGE — three big buttons, each in its own script, instead of a
-            small drop-down box. An owner finds their language by its letters. */}
-        <section>
-          <GroupTitle>{t.language}</GroupTitle>
-          <div className="grid grid-cols-3 gap-2">
-            {LOCALES.map((option) => (
-              <button
-                key={option}
-                type="button"
-                onClick={() => void changeLocale(option)}
-                aria-pressed={option === locale}
-                className={clsx(
-                  'h-12 rounded-xl text-base font-semibold transition',
-                  option === locale
-                    ? 'bg-brand-600 text-white shadow-raised'
-                    : 'bg-card text-slate-700 ring-1 ring-slate-200 hover:bg-brand-50',
-                )}
-              >
-                {LOCALE_LABELS[option]}
-              </button>
-            ))}
-          </div>
-        </section>
-
-        <section>
-          <GroupTitle>{t.menuAppGroup}</GroupTitle>
-          <div className="divide-y divide-slate-200 overflow-hidden rounded-xl bg-card ring-1 ring-slate-200">
-            {support.phone && (
-              <a
-                href={`tel:+91${support.phone}`}
-                className="flex items-center gap-3 px-4 py-3.5 transition hover:bg-brand-50"
-              >
-                <PhoneIcon className="h-5 w-5 shrink-0 text-brand-600" />
-                <span className="min-w-0 flex-1">
-                  <span className="block font-medium text-slate-700">{t.menuHelp}</span>
-                  <span className="block text-xs text-slate-500">{t.menuHelpHint}</span>
+      ) : (
+        <div className="space-y-6">
+          {/* Whose shop this is, the way every phone's side menu opens: the
+              picture and the name first. A tap changes the photos. */}
+          <button
+            type="button"
+            onClick={() => setPage('photos')}
+            className="flex w-full items-center gap-3.5 rounded-2xl bg-card p-3.5 text-left shadow-card transition hover:bg-slate-50"
+          >
+            <span className="relative shrink-0">
+              {ownerImageData ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={ownerImageData} alt="" className="h-14 w-14 rounded-full object-cover" />
+              ) : (
+                <span
+                  aria-hidden
+                  className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-100 text-xl font-semibold text-brand-800"
+                >
+                  {shopName.trim().charAt(0).toUpperCase()}
                 </span>
-              </a>
+              )}
+              <span className="absolute -bottom-0.5 -right-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-white text-slate-600 shadow ring-1 ring-slate-200">
+                <CameraIcon className="h-3.5 w-3.5" />
+              </span>
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-base font-semibold text-slate-900">{shopName}</span>
+              <span className="mt-0.5 block truncate text-xs text-slate-500">{m.editPhotos}</span>
+            </span>
+            <ChevronRightIcon className="h-4 w-4 shrink-0 text-slate-300" />
+          </button>
+
+          <MoreDrawer slug={slug} locale={locale} settings={settings} onOpenPage={setPage} />
+
+          {/* LANGUAGE — one segmented control, each option in its own script:
+              an owner finds their language by its letters. */}
+          <section>
+            <h3 className="px-1 pb-2 text-[0.7rem] font-semibold uppercase tracking-wide text-slate-400">
+              {t.language}
+            </h3>
+            <div className="grid grid-cols-3 gap-1 rounded-2xl bg-card p-1 shadow-card">
+              {LOCALES.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => void changeLocale(option)}
+                  aria-pressed={option === locale}
+                  className={clsx(
+                    'h-10 rounded-xl text-[0.95rem] font-semibold transition',
+                    option === locale ? 'bg-brand-600 text-white' : 'text-slate-600 hover:bg-slate-50',
+                  )}
+                >
+                  {LOCALE_LABELS[option]}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <MenuGroup title={t.menuAppGroup}>
+            {support.phone && (
+              <MenuRow
+                icon={PhoneIcon}
+                tone="green"
+                title={t.menuHelp}
+                subtitle={`+91 ${support.phone}`}
+                href={`tel:+91${support.phone}`}
+              />
             )}
 
+            {/* SIGNING OUT ASKS FIRST: one stray tap would lock an owner out
+                until they find their PIN. */}
             {confirmingSignOut ? (
-              <div className="space-y-3 px-4 py-3.5">
+              <div className="space-y-3 px-3.5 py-3">
                 <p className="text-sm font-medium text-slate-800">{t.menuSignOutConfirm}</p>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setConfirmingSignOut(false)}
-                    className="h-11 rounded-xl bg-card font-semibold text-slate-700 ring-1 ring-slate-300"
+                    className="h-10 rounded-xl bg-slate-100 text-sm font-semibold text-slate-700"
                   >
                     {t.menuSignOutNo}
                   </button>
@@ -188,7 +241,7 @@ export function OwnerMenu({
                     type="button"
                     onClick={() => void signOut()}
                     disabled={busy}
-                    className="flex h-11 items-center justify-center gap-2 rounded-xl bg-red-600 font-semibold text-white disabled:opacity-60"
+                    className="flex h-10 items-center justify-center gap-2 rounded-xl bg-rose-600 text-sm font-semibold text-white disabled:opacity-60"
                   >
                     {busy && <Spinner className="h-4 w-4" />}
                     {t.menuSignOutYes}
@@ -196,18 +249,18 @@ export function OwnerMenu({
                 </div>
               </div>
             ) : (
-              <button
-                type="button"
+              <MenuRow
+                icon={SignOutIcon}
+                tone="rose"
+                title={t.signOut}
+                danger
+                right={null}
                 onClick={() => setConfirmingSignOut(true)}
-                className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-red-50"
-              >
-                <SignOutIcon className="h-5 w-5 shrink-0 text-red-600" />
-                <span className="font-medium text-red-700">{t.signOut}</span>
-              </button>
+              />
             )}
-          </div>
-        </section>
-      </div>
+          </MenuGroup>
+        </div>
+      )}
     </Drawer>
   );
 }

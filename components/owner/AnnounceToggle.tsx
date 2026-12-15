@@ -15,6 +15,8 @@ import { ORDER_RING_MS, cueOrder } from '@/components/voice/cue';
 import { BellIcon } from '@/components/ui/Icon';
 import { ANNOUNCE_LANG, announceOn, setAnnounceOn, spokenNewOrders } from '@/lib/order-announce';
 import { ownerDict } from '@/lib/owner-i18n';
+import { menuText } from '@/lib/menu-text';
+import { MenuRow, SwitchKnob } from './MenuRow';
 import type { Locale } from '@/lib/i18n';
 
 export function AnnounceToggle({ slug, locale }: { slug: string; locale: Locale }) {
@@ -34,26 +36,15 @@ export function AnnounceToggle({ slug, locale }: { slug: string; locale: Locale 
   }
 
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
+    <MenuRow
+      icon={BellIcon}
+      tone="amber"
+      title={t.announceLabel}
+      subtitle={menuText(locale).announceShort}
+      right={<SwitchKnob on={on} />}
       onClick={toggle}
-      className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-brand-50"
-    >
-      <BellIcon className="h-5 w-5 shrink-0 text-slate-400" />
-      <span className="min-w-0 flex-1">
-        <span className="block font-medium text-slate-700">{t.announceLabel}</span>
-        <span className="block text-xs text-slate-500">{t.announceHint}</span>
-      </span>
-      <span
-        aria-hidden
-        className={`relative h-6 w-11 shrink-0 rounded-full transition ${on ? 'bg-brand-600' : 'bg-slate-300'}`}
-      >
-        <span
-          className={`absolute top-0.5 h-5 w-5 rounded-full bg-card shadow transition-all ${on ? 'left-[1.375rem]' : 'left-0.5'}`}
-        />
-      </span>
-    </button>
+      role="switch"
+      ariaChecked={on}
+    />
   );
 }

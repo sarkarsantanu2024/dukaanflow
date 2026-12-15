@@ -27,7 +27,6 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { handledExpiredSession } from './sessionGuard';
-import { BellIcon } from '@/components/ui/Icon';
 import { ownerDict } from '@/lib/owner-i18n';
 import { noticeState } from '@/lib/notice';
 import { formatDay } from '@/lib/time';
@@ -40,18 +39,24 @@ export function NoticeCard({
   /** "YYYY-MM-DD" each, or blank when the owner gave no bound. */
   noticeFrom,
   noticeTo,
+  onDone,
 }: {
   slug: string;
   locale: Locale;
   noticeText: string;
   noticeFrom: string;
   noticeTo: string;
+  /** Back to the Menu's list, after a save or a cancel. */
+  onDone: () => void;
 }) {
   const t = ownerDict(locale);
   const router = useRouter();
   const { push } = useToast();
 
-  const [editing, setEditing] = useState(false);
+  const editing = true;
+  const setEditing = (open: boolean) => {
+    if (!open) onDone();
+  };
   const [text, setText] = useState(noticeText);
   const [from, setFrom] = useState(noticeFrom);
   const [to, setTo] = useState(noticeTo);
@@ -112,144 +117,88 @@ export function NoticeCard({
     .join(' · ');
 
   return (
-    <section
-      className={
-        state === 'live'
-          ? 'border-l-4 border-amber-400 bg-amber-50 px-4 py-3'
-          : 'px-4 py-3.5'
-      }
-    >
-      {/* THE WHOLE ROW OPENS IT, not the one underlined word at its end.
-          "লিখুন" was a 40px target at the far right of a settings list, which
-          is the hardest thing on the panel to hit and the easiest to miss
-          entirely — an owner who taps the row, the bell or the words "খদ্দেরদের
-          জন্য নোটিশ" got nothing at all and concluded the row was a label.
-
-          A plain `<div>` while editing, because a form inside a button is
-          neither valid nor operable — the fields would swallow their own
-          clicks. The word stays on the right as the affordance; it is just no
-          longer the only part that works. */}
-      {editing ? (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <BellIcon className="h-5 w-5 shrink-0 text-slate-400" />
-          <span className="-ml-1 text-sm font-medium text-slate-800">{t.noticeTitle}</span>
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setEditing(true)}
-          className="-m-1 flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-lg p-1 text-left transition hover:bg-brand-50"
+    <section className="space-y-3">
+      {/* THE PAGE OPENS STRAIGHT ON THE FORM (2026-12). The Menu's list row
+          already showed the notice and opened this page, so a second "tap to
+          write" step here would only be one more tap. What customers see now
+          is said once, plainly, above the box — a notice written but not yet
+          showing looks exactly like one that is. */}
+      {noticeText && (
+        <p
+          className={
+            'rounded-xl px-3 py-2 text-xs font-medium ' +
+            (state === 'live' ? 'bg-amber-50 text-amber-800' : 'bg-slate-100 text-slate-600')
+          }
         >
-          <BellIcon className="h-5 w-5 shrink-0 text-slate-400" />
-          <span className="-ml-1 text-sm font-medium text-slate-800">{t.noticeTitle}</span>
-          <span className="ml-auto text-sm font-medium text-brand-700 underline">
-            {noticeText ? t.noticeChange : t.noticeWrite}
-          </span>
-        </button>
+          {state === 'live' ? t.noticeLive : state === 'scheduled' ? t.noticeScheduled : t.noticeFinished}
+          {when && ` · ${when}`}
+        </p>
       )}
 
-      {!editing &&
-        (noticeText ? (
-          <>
-            <p className="mt-1.5 text-base font-medium text-slate-900">{noticeText}</p>
-            {/* Said plainly, because a notice that is written but not yet
-                showing looks exactly like one that is — and an owner who
-                cannot tell will write it a second time. */}
-            <p
-              className={
-                state === 'live'
-                  ? 'mt-1 text-xs font-medium text-amber-800'
-                  : 'mt-1 text-xs font-medium text-slate-500'
-              }
-            >
-              {state === 'live'
-                ? t.noticeLive
-                : state === 'scheduled'
-                  ? t.noticeScheduled
-                  : t.noticeFinished}
-              {when && ` · ${when}`}
-            </p>
-          </>
-        ) : (
-          <p className="mt-1 text-sm text-slate-500">{t.noticeNone}</p>
-        ))}
-
       {editing && (
-        <div className="mt-3 space-y-2">
-          <textarea
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            placeholder={t.noticePlaceholder}
-            aria-label={t.noticeLabel}
-            maxLength={200}
-            rows={2}
-            className="w-full rounded-lg border border-slate-300 bg-card px-3 py-2 text-base"
-          />
-          <p className="text-xs text-slate-500">{t.noticeHint}</p>
+        <div className="space-y-4 rounded-2xl bg-card p-4 shadow-card">
+          <div>
+            <textarea
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+              placeholder={t.noticePlaceholder}
+              aria-label={t.noticeLabel}
+              maxLength={200}
+              rows={3}
+              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-base"
+            />
+            <p className="mt-1 text-xs text-slate-500">{t.noticeHint}</p>
+          </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="flex items-center gap-2 text-sm text-slate-600">
+          <div className="grid grid-cols-2 gap-2">
+            <label className="block text-xs font-medium text-slate-600">
               {t.noticeFrom}
               <input
                 type="date"
                 value={from}
                 onChange={(event) => setFrom(event.target.value)}
-                className="h-10 rounded-lg border border-slate-300 px-2 text-base"
+                className="mt-1 h-10 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-2 text-sm"
               />
             </label>
-            <label className="flex items-center gap-2 text-sm text-slate-600">
+            <label className="block text-xs font-medium text-slate-600">
               {t.noticeTo}
               <input
                 type="date"
                 value={to}
                 onChange={(event) => setTo(event.target.value)}
-                className="h-10 rounded-lg border border-slate-300 px-2 text-base"
+                className="mt-1 h-10 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-2 text-sm"
               />
             </label>
           </div>
+          <p className="-mt-2 text-xs leading-relaxed text-slate-500">{t.noticeDatesHint}</p>
 
-          <p className="text-xs leading-relaxed text-slate-500">{t.noticeDatesHint}</p>
           {error && <p className="text-sm font-medium text-red-600">{error}</p>}
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" loading={saving} onClick={() => save({ text, from, to })}>
-              {t.saveItem}
-            </Button>
-            <Button
-              size="sm"
-              variant="secondary"
-              disabled={saving}
-              onClick={() => {
-                setText(noticeText);
-                setFrom(noticeFrom);
-                setTo(noticeTo);
-                setEditing(false);
-                setError('');
-              }}
-            >
-              {t.no}
-            </Button>
-
-            {/* Taking a notice down is one tap, and clears the dates with it:
-                dates left behind a removed notice would silently re-hang the
-                next one somebody writes. */}
-            {noticeText && (
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => {
-                  setText('');
-                  setFrom('');
-                  setTo('');
-                  void save({ text: '', from: '', to: '' });
-                }}
-                className="ml-auto text-sm font-medium text-red-600 underline"
-              >
-                {t.noticeRemove}
-              </button>
-            )}
-          </div>
+          {/* No Cancel button: the back arrow above already leaves without
+              saving. */}
+          <Button loading={saving} onClick={() => save({ text, from, to })} className="w-full">
+            {t.saveItem}
+          </Button>
         </div>
+      )}
+
+      {/* Taking a notice down is one tap, and clears the dates with it: dates
+          left behind a removed notice would silently re-hang the next one
+          somebody writes. */}
+      {noticeText && (
+        <button
+          type="button"
+          disabled={saving}
+          onClick={() => {
+            setText('');
+            setFrom('');
+            setTo('');
+            void save({ text: '', from: '', to: '' });
+          }}
+          className="h-11 w-full rounded-2xl bg-card text-sm font-semibold text-rose-600 shadow-card transition hover:bg-rose-50 disabled:opacity-50"
+        >
+          {t.noticeRemove}
+        </button>
       )}
     </section>
   );

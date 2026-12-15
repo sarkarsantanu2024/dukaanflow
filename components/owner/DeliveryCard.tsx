@@ -18,7 +18,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { handledExpiredSession } from './sessionGuard';
-import { TruckIcon } from '@/components/ui/Icon';
+import { PinIcon, TruckIcon } from '@/components/ui/Icon';
 import { ownerDict } from '@/lib/owner-i18n';
 import { formatPaise, paiseToInput, parsePaise } from '@/lib/money';
 import type { Locale } from '@/lib/i18n';
@@ -48,7 +48,6 @@ export function DeliveryCard({
   const router = useRouter();
   const { push } = useToast();
 
-  const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [fee, setFee] = useState(paiseToInput(deliveryFeePaise));
@@ -158,7 +157,6 @@ export function DeliveryCard({
       }
 
       push(t.deliverySaved, 'success');
-      setEditing(false);
       router.refresh();
     } catch {
       setError(t.networkError);
@@ -167,114 +165,91 @@ export function DeliveryCard({
     }
   }
 
-  /** The terms in one line, as a customer would meet them. */
-  const summary = !deliveryEnabled
-    ? t.deliveryOff
-    : [
-        deliveryFeePaise > 0 ? formatPaise(deliveryFeePaise) : t.deliveryFeeHint,
-        freeDeliveryAbovePaise > 0 ? `${t.deliveryFree} ${formatPaise(freeDeliveryAbovePaise)}` : '',
-        minOrderPaise > 0 ? `${t.deliveryMin} ${formatPaise(minOrderPaise)}` : '',
-      ]
-        .filter(Boolean)
-        .join(' · ');
+  if (!deliveryEnabled) {
+    return <p className="rounded-2xl bg-card p-4 text-sm text-slate-600 shadow-card">{t.deliveryOff}</p>;
+  }
 
+  // ITS OWN PAGE INSIDE THE MENU (2026-12). It used to sit in the Menu's list
+  // as a tinted box with a heading, a button, two lines of help and a link,
+  // which made the whole list look busy. Now the list shows one row ("Home
+  // delivery · On") and the detail lives here, in three plain cards.
   return (
-    <section className="px-4 py-3.5">
-      {/* The whole row opens it — same reason as the notice row above: the one
-          underlined word at the far right was the hardest target on the panel
-          to hit. A shop that does not deliver has nothing to open, so there it
-          stays a plain heading rather than a control that leads nowhere. */}
-      {!editing && deliveryEnabled ? (
+    <div className="space-y-4">
+      {/* THE OWNER'S OWN SWITCH, usable any time the shop is open: off when
+          nobody can go out, on again when they are back. */}
+      <section className="rounded-2xl bg-card p-4 shadow-card">
+        <div className="flex items-center gap-3">
+          <span
+            className={
+              'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ' +
+              (on ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500')
+            }
+          >
+            <TruckIcon className="h-5 w-5" />
+          </span>
+          <p className="min-w-0 flex-1 font-semibold text-slate-900">{on ? dt.on : dt.off}</p>
+        </div>
+        <p className="mt-2 text-sm leading-relaxed text-slate-600">
+          {!hasLocation ? dt.needLocation : on ? dt.onHint : dt.offHint}
+        </p>
         <button
           type="button"
-          onClick={() => setEditing(true)}
-          className="-m-1 flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-lg p-1 text-left transition hover:bg-brand-50"
-        >
-          <TruckIcon className="h-5 w-5 shrink-0 text-slate-400" />
-          <span className="-ml-1 text-sm font-medium text-slate-800">{t.deliveryTitle}</span>
-          <span className="ml-auto text-sm font-medium text-brand-700 underline">
-            {t.noticeChange}
-          </span>
-        </button>
-      ) : (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <TruckIcon className="h-5 w-5 shrink-0 text-slate-400" />
-          <span className="-ml-1 text-sm font-medium text-slate-800">{t.deliveryTitle}</span>
-        </div>
-      )}
-
-      {/* THE OWNER'S OWN SWITCH, usable any time the shop is open: off when
-          nobody can go out, on again when they are back. And the shop's
-          location, which the 2 km limit is measured from. */}
-      {deliveryEnabled && (
-        <div
+          onClick={() => void setSwitch(!on)}
+          disabled={switching}
           className={
-            'mt-3 rounded-xl p-3 ' + (on ? 'bg-brand-50 ring-1 ring-brand-200' : 'bg-sunk ring-1 ring-slate-200')
+            'mt-3 h-11 w-full rounded-xl text-sm font-semibold transition disabled:opacity-50 ' +
+            (on ? 'bg-slate-100 text-slate-700 hover:bg-slate-200' : 'bg-brand-600 text-white hover:bg-brand-700')
           }
         >
-          <div className="flex items-center gap-3">
-            <p className={'min-w-0 flex-1 font-semibold ' + (on ? 'text-brand-800' : 'text-slate-700')}>
-              {on ? dt.on : dt.off}
-            </p>
-            <button
-              type="button"
-              onClick={() => void setSwitch(!on)}
-              disabled={switching}
-              className={
-                'h-10 shrink-0 rounded-lg px-4 text-sm font-semibold disabled:opacity-50 ' +
-                (on ? 'bg-card text-slate-700 ring-1 ring-slate-300' : 'bg-brand-600 text-white')
-              }
-            >
-              {switching ? '…' : on ? dt.turnOff : dt.turnOn}
-            </button>
-          </div>
-          <p className="mt-1 text-xs text-slate-600">
-            {!hasLocation ? dt.needLocation : on ? dt.onHint : dt.offHint}
+          {switching ? '…' : on ? dt.turnOff : dt.turnOn}
+        </button>
+      </section>
+
+      {/* The shop's location, which the 2 km limit is measured from. */}
+      <section className="rounded-2xl bg-card p-4 shadow-card">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+            <PinIcon className="h-5 w-5" />
+          </span>
+          <p className="min-w-0 flex-1 text-sm font-medium text-slate-800">
+            {hasLocation ? dt.locationSaved : dt.noLocation}
           </p>
-          <button
-            type="button"
-            onClick={() => void saveLocation(false)}
-            disabled={switching}
-            className="mt-2 text-sm font-semibold text-brand-700 underline disabled:opacity-50"
-          >
-            📍 {hasLocation ? dt.updateLocation : dt.saveLocation}
-          </button>
         </div>
-      )}
+        <button
+          type="button"
+          onClick={() => void saveLocation(false)}
+          disabled={switching}
+          className="mt-3 h-10 w-full rounded-xl bg-slate-100 text-sm font-semibold text-slate-700 transition hover:bg-slate-200 disabled:opacity-50"
+        >
+          {hasLocation ? dt.updateLocation : dt.saveLocation}
+        </button>
+      </section>
 
-      {!editing && <p className="mt-2 text-sm text-slate-500">{summary}</p>}
-
-      {editing && (
-        <div className="mt-3 space-y-3">
-          <Field label={t.deliveryFee} hint={t.deliveryFeeHint} value={fee} onChange={setFee} />
-          <Field label={t.deliveryFree} hint={t.deliveryFreeHint} value={free} onChange={setFree} />
-          <Field label={t.deliveryMin} hint={t.deliveryMinHint} value={min} onChange={setMin} />
-
-          {error && <p className="text-sm font-medium text-red-600">{error}</p>}
-
-          <div className="flex gap-2">
-            <Button size="sm" loading={saving} onClick={save}>
-              {t.save}
-            </Button>
-            <Button
-              size="sm"
-              variant="secondary"
-              disabled={saving}
-              onClick={() => {
-                setFee(paiseToInput(deliveryFeePaise));
-                setFree(paiseToInput(freeDeliveryAbovePaise));
-                setMin(paiseToInput(minOrderPaise));
-                setEditing(false);
-                setError('');
-              }}
-            >
-              {t.no}
-            </Button>
-          </div>
-        </div>
-      )}
-    </section>
+      {/* What it costs the customer. Always open here: this page exists to
+          set it, so a second "change" tap would only be in the way. */}
+      <section className="space-y-3 rounded-2xl bg-card p-4 shadow-card">
+        <h3 className="text-sm font-semibold text-slate-900">{dt.chargeTitle}</h3>
+        <Field label={t.deliveryFee} hint={t.deliveryFeeHint} value={fee} onChange={setFee} />
+        <Field label={t.deliveryFree} hint={t.deliveryFreeHint} value={free} onChange={setFree} />
+        <Field label={t.deliveryMin} hint={t.deliveryMinHint} value={min} onChange={setMin} />
+        {error && <p className="text-sm font-medium text-red-600">{error}</p>}
+        <Button loading={saving} onClick={save} className="w-full">
+          {t.save}
+        </Button>
+      </section>
+    </div>
   );
+}
+
+/** "Within 2 km · ₹20 charge", the one grey line the Menu's list shows for delivery. */
+export function deliverySummary(
+  locale: Locale,
+  s: { hasShopLocation: boolean; deliveryFeePaise: number },
+): string {
+  const dt = deliveryText(locale);
+  if (!s.hasShopLocation) return dt.noLocation;
+  const charge = s.deliveryFeePaise > 0 ? `${formatPaise(s.deliveryFeePaise)} ${dt.chargeWord}` : dt.freeWord;
+  return `${dt.radius} · ${charge}`;
 }
 
 /**

@@ -11,7 +11,7 @@
  * row says so, with the number to call.
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ImagePicker } from '@/components/admin/ImagePicker';
 import { useToast } from '@/components/ui/Toast';
@@ -27,23 +27,24 @@ export function OwnerPhotos({ slug, locale }: { slug: string; locale: Locale }) 
   const router = useRouter();
   const { push } = useToast();
   const support = supportDetails();
-  const [open, setOpen] = useState(false);
   const [photos, setPhotos] = useState<Photos | null>(null);
   const [saving, setSaving] = useState(false);
 
-  async function toggle() {
-    const next = !open;
-    setOpen(next);
-    if (next && !photos) {
-      try {
-        const response = await fetch(`/api/owner/${slug}/photos`);
+  // Its own page in the Menu now, so it loads as soon as it is shown.
+  useEffect(() => {
+    let live = true;
+    fetch(`/api/owner/${slug}/photos`)
+      .then(async (response) => {
+        if (!live) return;
         if (response.ok) setPhotos((await response.json()) as Photos);
         else push(t.networkError, 'error');
-      } catch {
-        push(t.networkError, 'error');
-      }
-    }
-  }
+      })
+      .catch(() => live && push(t.networkError, 'error'));
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slug]);
 
   async function save(field: keyof Photos, value: string) {
     const before = photos;
@@ -72,25 +73,12 @@ export function OwnerPhotos({ slug, locale }: { slug: string; locale: Locale }) 
   }
 
   return (
-    <div className="rounded-xl bg-card ring-1 ring-slate-200">
-      <button
-        type="button"
-        onClick={() => void toggle()}
-        aria-expanded={open}
-        className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-brand-50"
-      >
-        <span aria-hidden className="text-xl">📷</span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-medium text-slate-700">{t.photosTitle}</span>
-          <span className="block text-xs text-slate-500">{t.photosHint}</span>
-        </span>
-        <span aria-hidden className="text-slate-400">{open ? '▴' : '▾'}</span>
-      </button>
-
-      {open && (
-        <div className="space-y-4 border-t border-slate-100 px-4 py-4">
+    <div className="space-y-4">
+      <div className="space-y-5 rounded-2xl bg-card p-4 shadow-card">
           {!photos ? (
-            <Spinner className="h-5 w-5" />
+            <div className="flex justify-center py-6">
+              <Spinner className="h-5 w-5" />
+            </div>
           ) : (
             <>
               <ImagePicker
@@ -111,7 +99,8 @@ export function OwnerPhotos({ slug, locale }: { slug: string; locale: Locale }) 
               />
             </>
           )}
-          <p className="rounded-lg bg-sunk px-3 py-2 text-sm text-slate-600">
+      </div>
+          <p className="rounded-2xl bg-slate-200/60 px-4 py-3 text-sm leading-relaxed text-slate-600">
             {t.photosAskAdmin}
             {support.phone && (
               <>
@@ -122,8 +111,6 @@ export function OwnerPhotos({ slug, locale }: { slug: string; locale: Locale }) 
               </>
             )}
           </p>
-        </div>
-      )}
     </div>
   );
 }
