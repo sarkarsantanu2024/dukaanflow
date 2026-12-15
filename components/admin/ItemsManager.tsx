@@ -1723,8 +1723,10 @@ export function ItemsManager({
                         if (event.key === 'Enter') event.currentTarget.blur();
                       }}
                       className={clsx(
-                        'h-10 w-24 rounded-lg border pl-2.5 text-sm tabular-nums',
-                        hint ? 'pr-12' : 'pr-2.5',
+                        // A little narrower on the smallest phones, so the
+                        // price box beside it keeps room for its digits.
+                        'h-10 w-[4.5rem] rounded-lg border pl-2 text-sm tabular-nums min-[360px]:w-20 min-[390px]:w-24 min-[390px]:pl-2.5',
+                        hint ? 'pr-11 min-[390px]:pr-12' : 'pr-2 min-[390px]:pr-2.5',
                         // Empty reads as "nobody is counting" and must not look like
                         // a field somebody failed to fill in; zero is the shop
                         // saying it has run out, which is worth the red.

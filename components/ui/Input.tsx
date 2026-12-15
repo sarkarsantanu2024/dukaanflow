@@ -153,7 +153,7 @@ export function PriceRateField({
           borderFor(error),
         )}
       >
-        <span aria-hidden className="flex items-center pl-3 text-sm text-slate-400">
+        <span aria-hidden className="flex items-center pl-2.5 text-sm text-slate-400">
           {currency}
         </span>
         {/* `decimal` rather than `number`: paise mean this takes "12.50", and a
@@ -173,11 +173,15 @@ export function PriceRateField({
           onKeyDown={(event) => {
             if (event.key === 'Enter') event.currentTarget.blur();
           }}
-          className="min-w-0 flex-1 rounded-l-xl bg-transparent py-2.5 pl-1 pr-2 text-base tabular-nums text-slate-900 placeholder:text-slate-400 focus:outline-none"
+          // NEVER NARROWER THAN A PRICE (2026-12). On a 360 px phone the item
+          // row left this box about one digit wide, so ₹35 read "₹ 3". The
+          // digits now keep room for "1250", and the unit beside them is only
+          // as wide as its own text.
+          className="min-w-[3rem] flex-1 rounded-l-xl bg-transparent py-2.5 pl-1 pr-1.5 text-base tabular-nums text-slate-900 placeholder:text-slate-400 focus:outline-none"
         />
 
         {unit && (
-          <div className="flex shrink-0 items-center gap-0.5 border-l border-slate-200 pl-2 pr-2.5">
+          <div className="flex shrink-0 items-center gap-0.5 border-l border-slate-200 pl-1.5 pr-2">
             <span aria-hidden className="text-sm text-slate-400">
               /
             </span>
@@ -196,7 +200,10 @@ export function PriceRateField({
               onKeyDown={(event) => {
                 if (event.key === 'Enter') event.currentTarget.blur();
               }}
-              className="w-16 bg-transparent py-2.5 text-sm text-slate-500 placeholder:text-slate-400 focus:outline-none"
+              // As wide as its own text ("kg" is narrow, "500 g" wider), up
+              // to the old fixed width. Browsers without field-sizing keep
+              // the old 4rem.
+              className="w-16 min-w-8 max-w-16 bg-transparent py-2.5 text-sm text-slate-500 placeholder:text-slate-400 focus:outline-none supports-[field-sizing:content]:w-auto supports-[field-sizing:content]:[field-sizing:content]"
             />
           </div>
         )}
