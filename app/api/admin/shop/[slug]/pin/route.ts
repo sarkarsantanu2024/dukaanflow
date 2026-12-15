@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/guard';
 import { fail, ok, sameOrigin } from '@/lib/http';
-import { generateOwnerPin, hashOwnerPin } from '@/lib/password';
+import { freshOwnerPin } from '@/lib/staff';
 
 export const runtime = 'nodejs';
 
@@ -25,12 +25,15 @@ export async function POST(request: Request, { params }: Context) {
   if (!(await requireAdmin())) return fail('Not authenticated', 401);
 
   const { slug } = await params;
-  const pin = generateOwnerPin();
+  const shop = await prisma.shop.findUnique({ where: { slug }, select: { id: true } });
+  if (!shop) return fail('Shop not found', 404);
+  // Never a PIN one of the shop's counter helpers already has.
+  const { pin, hash } = await freshOwnerPin(shop.id);
 
   const updated = await prisma.shop.updateMany({
     where: { slug },
     data: {
-      ownerPinHash: await hashOwnerPin(pin),
+      ownerPinHash: hash,
       ownerPinSetAt: new Date(),
       inviteTokenHash: null,
       inviteTokenExpiresAt: null,

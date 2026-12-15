@@ -16,7 +16,8 @@
  * opens its own page inside the Menu — see `OwnerMenu`.
  */
 
-import { AlertIcon, QrIcon, RupeeIcon, TruckIcon } from '@/components/ui/Icon';
+import { AlertIcon, QrIcon, RupeeIcon, TruckIcon, UsersIcon } from '@/components/ui/Icon';
+import { staffText } from '@/lib/staff-text';
 import { AnnounceToggle } from './AnnounceToggle';
 import { deliverySummary } from './DeliveryCard';
 import { MenuGroup, MenuRow, StatusTag } from './MenuRow';
@@ -45,7 +46,7 @@ export type OwnerSettings = {
   seatsCustomers?: boolean;
 };
 
-export type MenuPage = 'notice' | 'delivery' | 'photos';
+export type MenuPage = 'notice' | 'delivery' | 'photos' | 'staff';
 
 export function MoreDrawer({
   slug,
@@ -106,6 +107,15 @@ export function MoreDrawer({
           right={<StatusTag on={delivering}>{delivering ? dt.onWord : dt.offWord}</StatusTag>}
         />
       )}
+
+      {/* Somebody else at the counter, with their own PIN and less reach. */}
+      <MenuRow
+        icon={UsersIcon}
+        tone="violet"
+        title={staffText(locale).row}
+        subtitle={staffText(locale).rowSub}
+        onClick={() => onOpenPage('staff')}
+      />
 
       {/* Dine-in: a QR for each table, so the order says which table. */}
       {settings.seatsCustomers && (

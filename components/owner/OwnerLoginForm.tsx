@@ -45,7 +45,7 @@ export function OwnerLoginForm({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ pin }),
       });
-      const payload = (await response.json().catch(() => ({}))) as { error?: string };
+      const payload = (await response.json().catch(() => ({}))) as { error?: string; staff?: boolean };
 
       if (!response.ok) {
         setError(payload.error ?? t.pinWrong);
@@ -53,7 +53,7 @@ export function OwnerLoginForm({
         return;
       }
 
-      router.replace(`/owner/${slug}`);
+      router.replace(payload.staff ? `/owner/${slug}/sell` : `/owner/${slug}`);
       router.refresh();
     } catch {
       setError(t.networkError);

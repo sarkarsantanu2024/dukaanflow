@@ -1,7 +1,6 @@
-import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
-import { createOwnerToken, OWNER_COOKIE, OWNER_TTL_MS, sessionCookieOptions } from '@/lib/auth';
 import { verifyOwnerPin } from '@/lib/password';
+import { matchShopPin, startCounterSession } from '@/lib/staff';
 import { fail, invalid, ok, readJson, sameOrigin } from '@/lib/http';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { ownerLoginSchema } from '@/lib/validators';
@@ -32,22 +31,22 @@ export async function POST(request: Request, { params }: Context) {
 
   const shop = await prisma.shop.findUnique({
     where: { slug },
-    select: { active: true, ownerPinHash: true, ownerPinSetAt: true },
+    select: { id: true, active: true, ownerPinHash: true, ownerPinSetAt: true },
   });
 
-  // A missing shop still runs the PIN comparison below via the decoy hash, so
-  // this endpoint cannot be used to enumerate which slugs exist.
-  const matches = await verifyOwnerPin(parsed.data.pin, shop?.ownerPinHash ?? null);
-  if (!shop || !shop.ownerPinSetAt || !matches) return fail('Incorrect PIN', 401);
+  // A missing shop still runs a PIN comparison via the decoy hash, so this
+  // endpoint cannot be used to enumerate which slugs exist. The owner's PIN is
+  // tried first, then each counter helper's.
+  if (!shop) {
+    await verifyOwnerPin(parsed.data.pin, null);
+    return fail('Incorrect PIN', 401);
+  }
+  const match = await matchShopPin(shop, parsed.data.pin);
+  if (!match) return fail('Incorrect PIN', 401);
 
   if (!shop.active) return fail('This shop is currently deactivated.', 403);
 
-  const store = await cookies();
-  store.set(
-    OWNER_COOKIE,
-    await createOwnerToken(slug, shop.ownerPinSetAt.getTime()),
-    sessionCookieOptions(OWNER_TTL_MS / 1000),
-  );
+  await startCounterSession(slug, match);
 
-  return ok({ success: true });
+  return ok({ success: true, staff: match.role === 'staff' });
 }

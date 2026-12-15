@@ -335,7 +335,13 @@ export function OrdersScreen({
   upiId,
   upiQrData,
   labourPhone,
+  staff = false,
 }: {
+  /**
+   * A counter helper: they finish orders for cash or UPI, but cannot put one
+   * on the khata, cut it down or cancel it, and do not see the takings.
+   */
+  staff?: boolean;
   slug: string;
   /** Named in the message the owner sends the customer, and in the UPI QR. */
   shopName: string;
@@ -1206,12 +1212,15 @@ export function OrdersScreen({
           <dt className="text-xs text-slate-500">{t.ordersToday}</dt>
           <dd className="text-xl font-semibold tabular-nums text-slate-900">{today.count}</dd>
         </div>
-        <div>
-          <dt className="text-xs text-slate-500">{t.ordersTakings}</dt>
-          <dd className="text-xl font-semibold tabular-nums text-slate-900">
-            {formatPaise(today.takingsPaise)}
-          </dd>
-        </div>
+        {/* The day's money is the owner's to see, not the helper's. */}
+        {!staff && (
+          <div>
+            <dt className="text-xs text-slate-500">{t.ordersTakings}</dt>
+            <dd className="text-xl font-semibold tabular-nums text-slate-900">
+              {formatPaise(today.takingsPaise)}
+            </dd>
+          </div>
+        )}
         <div className="ml-auto text-right">
           <dt className="text-xs text-slate-500">{t.ordersWaiting}</dt>
           <dd
@@ -1807,7 +1816,7 @@ export function OrdersScreen({
                       </div>
                     )}
 
-                    <div className="mt-3 grid grid-cols-3 gap-2">
+                    <div className={clsx('mt-3 grid gap-2', staff ? 'grid-cols-2' : 'grid-cols-3')}>
                       <button
                         type="button"
                         disabled={busyId === order.id}
@@ -1826,6 +1835,8 @@ export function OrdersScreen({
                       >
                         {t.sellUpi}
                       </button>
+                      {/* Credit is the owner's call, never a helper's. */}
+                      {!staff && (
                       <button
                         type="button"
                         disabled={busyId === order.id}
@@ -1834,6 +1845,7 @@ export function OrdersScreen({
                       >
                         {t.sellKhata}
                       </button>
+                      )}
                     </div>
 
                     <button
@@ -1899,7 +1911,7 @@ export function OrdersScreen({
                             the order and turning it away — and the one a kirana
                             actually gives most often. Hidden on orders whose
                             snapshot is too old to name its items. */}
-                        {order.lines.some((line) => line.itemId) && (
+                        {!staff && order.lines.some((line) => line.itemId) && (
                           <Tile
                             onClick={() => {
                               setRevising(order.id);
@@ -1918,6 +1930,7 @@ export function OrdersScreen({
                           this card that cannot be undone — and it now REMOVES
                           the order rather than greying it out. An unlabelled ✗
                           beside a ✓ is a mis-tap that turns a customer away. */}
+                      {!staff && (
                       <button
                         type="button"
                         disabled={busyId === order.id}
@@ -1927,6 +1940,7 @@ export function OrdersScreen({
                         <CloseIcon className="h-4 w-4" />
                         {t.markCancelled}
                       </button>
+                      )}
                     </>
                   )
                 )}
@@ -1996,7 +2010,9 @@ export function OrdersScreen({
 
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-sunk px-3 py-2">
             <p className="text-sm font-semibold tabular-nums text-slate-900">
-              {t.historyCount.replace('{n}', String(doneShown.length))} · {formatPaise(doneTotalPaise)}
+              {t.historyCount.replace('{n}', String(doneShown.length))}
+              {/* The takings are the owner's; a helper sees the count only. */}
+              {!staff && <> · {formatPaise(doneTotalPaise)}</>}
             </p>
             {(doneSearch || doneRange !== 90 || doneDate) && (
               <button

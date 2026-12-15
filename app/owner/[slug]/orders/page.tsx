@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function OrdersPage({ params }: PageProps) {
   const { slug } = await params;
-  const { shop, plan, settings, roadblock, locale } = await loadOwnerShop(slug);
+  const { shop, plan, settings, roadblock, locale, staff } = await loadOwnerShop(slug, { allowStaff: true });
 
   /**
    * Three questions, asked together.
@@ -176,6 +176,7 @@ export default async function OrdersPage({ params }: PageProps) {
       plan={plan}
       settings={settings}
       ownerClosed={shop.ownerClosed}
+      staff={staff}
     >
       <KeepScreenAwake openTime={shop.openTime} closeTime={shop.closeTime} ownerClosed={shop.ownerClosed} />
       <OrdersScreen
@@ -186,6 +187,7 @@ export default async function OrdersPage({ params }: PageProps) {
         upiId={shop.upiId}
         upiQrData={shop.upiQrData}
         labourPhone={shop.labourPhone}
+        staff={Boolean(staff)}
       />
     </OwnerShell>
   );

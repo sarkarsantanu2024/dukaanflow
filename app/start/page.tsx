@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
-import { OWNER_COOKIE, readOwnerToken } from '@/lib/auth';
+import { OWNER_COOKIE, readOwnerToken, readStaffToken, STAFF_COOKIE } from '@/lib/auth';
+import { currentStaff } from '@/lib/guard';
 import { StartScreen } from '@/components/owner/StartScreen';
 import { supportDetails } from '@/lib/support';
 import { LOCALES, type Locale } from '@/lib/i18n';
@@ -34,6 +35,12 @@ export default async function StartPage({ searchParams }: PageProps) {
     if (shop?.ownerPinSetAt && shop.ownerPinSetAt.getTime() === session.pinVersion) {
       redirect(`/owner/${session.slug}`);
     }
+  }
+
+  // A counter helper opening the app goes back to the counter, the same way.
+  const staffSession = await readStaffToken((await cookies()).get(STAFF_COOKIE)?.value);
+  if (staffSession && (await currentStaff(staffSession.slug))) {
+    redirect(`/owner/${staffSession.slug}/sell`);
   }
 
   const params = await searchParams;

@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { openedToday, openingCashRequired } from '@/lib/cash-day';
-import { requireShopWrite } from '@/lib/guard';
+import { counterRole } from '@/lib/guard';
 import { fail, invalid, ok, readJson, sameOrigin } from '@/lib/http';
 import { saleSchema } from '@/lib/validators';
 import { upsertCustomer } from '@/lib/khata';
@@ -24,7 +24,8 @@ const EMPTY_SHELF = 0.0005;
 export async function POST(request: Request, { params }: Context) {
   if (!sameOrigin(request)) return fail('Bad request', 403);
   const { slug } = await params;
-  if (!(await requireShopWrite(slug))) return fail('Not authenticated', 401);
+  const who = await counterRole(slug);
+  if (!who) return fail('Not authenticated', 401);
 
   const shop = await prisma.shop.findUnique({ where: { slug }, select: { id: true } });
   if (!shop) return fail('Shop not found', 404);
@@ -36,6 +37,11 @@ export async function POST(request: Request, { params }: Context) {
   if (!parsed.success) return invalid(parsed.error);
 
   const { items, paymentMode, customerPhone, customerName, customerArea } = parsed.data;
+
+  // Credit is the owner's decision: a helper takes cash or UPI only.
+  if (who.role === 'staff' && paymentMode === 'KHATA') {
+    return fail('Only the owner can give udhaar', 403);
+  }
 
   // Goods leaving on credit need somebody to owe for them.
   if (paymentMode === 'KHATA' && !customerPhone) {

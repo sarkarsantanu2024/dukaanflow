@@ -1,5 +1,12 @@
 import { cookies } from 'next/headers';
-import { OWNER_COOKIE, readOwnerToken, readSessionToken, SESSION_COOKIE } from './auth';
+import {
+  OWNER_COOKIE,
+  readOwnerToken,
+  readSessionToken,
+  readStaffToken,
+  SESSION_COOKIE,
+  STAFF_COOKIE,
+} from './auth';
 import { currentAdminCredentials } from './password';
 import { prisma } from './prisma';
 
@@ -66,4 +73,41 @@ export async function currentOwnerSlug(): Promise<string | null> {
 export async function requireShopWrite(slug: string): Promise<boolean> {
   if (await requireAdmin()) return true;
   return (await currentOwnerSlug()) === slug;
+}
+
+export type CurrentStaff = { id: string; name: string; shopId: string };
+
+/**
+ * The counter helper signed in for THIS shop, if their session is still
+ * current: the row still exists (the owner has not removed them), its PIN has
+ * not been changed since, and the shop is active.
+ */
+export async function currentStaff(slug: string): Promise<CurrentStaff | null> {
+  const store = await cookies();
+  const session = await readStaffToken(store.get(STAFF_COOKIE)?.value);
+  if (!session || session.slug !== slug) return null;
+
+  const row = await prisma.staffMember.findUnique({
+    where: { id: session.staffId },
+    select: { id: true, name: true, shopId: true, pinSetAt: true, shop: { select: { slug: true, active: true } } },
+  });
+  if (!row || !row.shop.active || row.shop.slug !== slug) return null;
+  if (row.pinSetAt.getTime() !== session.pinVersion) return null;
+  return { id: row.id, name: row.name, shopId: row.shopId };
+}
+
+/**
+ * Who is at the counter: the owner (or the Super Admin, who can do everything
+ * an owner can), a helper, or nobody.
+ *
+ * Only the counter's own routes ask this — taking a sale, moving an order on,
+ * the day's cash. Everything else stays on `requireShopWrite`, which a helper's
+ * session never satisfies.
+ */
+export async function counterRole(
+  slug: string,
+): Promise<{ role: 'owner' } | { role: 'staff'; staff: CurrentStaff } | null> {
+  if (await requireShopWrite(slug)) return { role: 'owner' };
+  const staff = await currentStaff(slug);
+  return staff ? { role: 'staff', staff } : null;
 }

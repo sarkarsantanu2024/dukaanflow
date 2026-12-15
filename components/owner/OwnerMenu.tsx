@@ -34,6 +34,8 @@ import {
   TrashIcon,
 } from '@/components/ui/Icon';
 import { DeleteShopCard } from './DeleteShopCard';
+import { StaffCard } from './StaffCard';
+import { staffText } from '@/lib/staff-text';
 import { Spinner } from '@/components/ui/Spinner';
 import { MoreDrawer, type MenuPage, type OwnerSettings } from './MoreDrawer';
 import { MenuGroup, MenuRow } from './MenuRow';
@@ -54,9 +56,15 @@ export function OwnerMenu({
   settings,
   open,
   onClose,
+  staffName = null,
 }: {
   slug: string;
   locale: Locale;
+  /**
+   * Set when a counter helper is signed in. Their Menu is only who they are,
+   * help, and signing out: every setting here is the owner's.
+   */
+  staffName?: string | null;
   /** Who is signed in, shown at the top of the drawer. */
   shopName: string;
   ownerImageData: string;
@@ -118,7 +126,67 @@ export function OwnerMenu({
           ? t.photosTitle
           : page === 'delete'
             ? m.deleteTitle
-            : t.appMenuTitle;
+            : page === 'staff'
+              ? staffText(locale).title
+              : t.appMenuTitle;
+
+  if (staffName) {
+    const s = staffText(locale);
+    return (
+      <Drawer open={open} title={t.appMenuTitle} onClose={close} closeOnBack side>
+        <div className="space-y-6">
+          <div className="rounded-2xl bg-card p-3.5 shadow-card">
+            <span className="block truncate text-base font-semibold text-slate-900">{shopName}</span>
+            <span className="mt-0.5 block truncate text-sm text-slate-600">{s.signedInAs(staffName)}</span>
+            <p className="mt-2 text-xs leading-relaxed text-slate-500">{s.helperNote}</p>
+          </div>
+          <MenuGroup title={t.menuAppGroup}>
+            {support.phone && (
+              <MenuRow
+                icon={PhoneIcon}
+                tone="green"
+                title={t.menuHelp}
+                subtitle={`+91 ${support.phone}`}
+                href={`tel:+91${support.phone}`}
+              />
+            )}
+            {confirmingSignOut ? (
+              <div className="space-y-3 px-3.5 py-3">
+                <p className="text-sm font-medium text-slate-800">{t.menuSignOutConfirm}</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingSignOut(false)}
+                    className="h-10 rounded-xl bg-slate-100 text-sm font-semibold text-slate-700"
+                  >
+                    {t.menuSignOutNo}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void signOut()}
+                    disabled={busy}
+                    className="flex h-10 items-center justify-center gap-2 rounded-xl bg-rose-600 text-sm font-semibold text-white disabled:opacity-60"
+                  >
+                    {busy && <Spinner className="h-4 w-4" />}
+                    {t.menuSignOutYes}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <MenuRow
+                icon={SignOutIcon}
+                tone="rose"
+                title={t.signOut}
+                danger
+                right={null}
+                onClick={() => setConfirmingSignOut(true)}
+              />
+            )}
+          </MenuGroup>
+        </div>
+      </Drawer>
+    );
+  }
 
   return (
     // A SIDE DRAWER FROM THE RIGHT (2026-12, by request): it slides in from
@@ -165,6 +233,7 @@ export function OwnerMenu({
           )}
           {page === 'photos' && <OwnerPhotos slug={slug} locale={locale} />}
           {page === 'delete' && <DeleteShopCard slug={slug} locale={locale} />}
+          {page === 'staff' && <StaffCard slug={slug} locale={locale} />}
         </div>
       ) : (
         <div className="space-y-6">

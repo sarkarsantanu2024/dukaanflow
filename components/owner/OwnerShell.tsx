@@ -91,9 +91,16 @@ export function OwnerShell({
   settings,
   roadblock,
   ownerClosed,
+  staff = null,
   children,
 }: {
   slug: string;
+  /**
+   * A counter helper is signed in. They get the Orders and Sell tabs only, no
+   * shutter switch, no order alerts on their phone (the owner's daily totals
+   * come by the same channel), and a Menu with nothing but sign-out.
+   */
+  staff?: { name: string } | null;
   /**
    * The shop's name and the owner's photo, for the header's identity strip.
    *
@@ -121,7 +128,7 @@ export function OwnerShell({
   const pathname = usePathname();
   // New-order alerts on this phone, on by default — see `useAutoPush`. The
   // owner turns them off from the phone's own site settings.
-  useAutoPush({ endpoint: `/api/owner/${slug}/push`, scope: `/owner/${slug}/` });
+  useAutoPush({ endpoint: `/api/owner/${slug}/push`, scope: `/owner/${slug}/`, active: !staff });
   /** Same test `OwnerHeader` uses, so the padding and the badge agree. */
   const atHome = pathname === `/owner/${slug}` || pathname === `/owner/${slug}/`;
   /** The Menu sheet, opened from the header on every screen. See `OwnerMenu`. */
@@ -135,13 +142,14 @@ export function OwnerShell({
   // the bottom left, so this one does too. Orders come next because new
   // orders are the reason the app exists; Items, the thing set up once and
   // touched now and then, sits towards the end.
-  const tabs: { id: OwnerTab; href: string; label: string }[] = [
+  const allTabs: { id: OwnerTab; href: string; label: string }[] = [
     { id: 'home', href: `/owner/${slug}`, label: t.tabHome },
     { id: 'orders', href: `/owner/${slug}/orders`, label: t.tabOrders },
     { id: 'sell', href: `/owner/${slug}/sell`, label: t.tabSell },
     { id: 'inventory', href: `/owner/${slug}/inventory`, label: t.tabInventory },
     { id: 'khata', href: `/owner/${slug}/khata`, label: t.tabKhata },
   ];
+  const tabs = staff ? allTabs.filter((tab) => tab.id === 'orders' || tab.id === 'sell') : allTabs;
 
   return (
     <SimpleModeProvider slug={slug}>
@@ -154,6 +162,7 @@ export function OwnerShell({
         ownerImageData={ownerImageData}
         atHome={atHome}
         onOpenMenu={() => setMenuOpen(true)}
+        hideShutter={Boolean(staff)}
       />
       <OwnerMenu
         slug={slug}
@@ -163,6 +172,7 @@ export function OwnerShell({
         settings={settings}
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
+        staffName={staff?.name ?? null}
       />
 
       {/* `pt-12`, not `py-4`. The clock badge hangs off the bottom of the
@@ -187,7 +197,7 @@ export function OwnerShell({
             cached copy and nothing else on the page would say so. */}
         <OfflineBanner label={t.offline} hint={t.offlineHint} />
         <OpenInChromeNotice locale={locale} />
-        <PlanBanner slug={slug} locale={locale} plan={plan} />
+        {!staff && <PlanBanner slug={slug} locale={locale} plan={plan} />}
         {children}
 
         {/* The once-a-shop settings are in the Menu (`OwnerMenu`), reachable

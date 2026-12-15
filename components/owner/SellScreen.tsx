@@ -101,6 +101,7 @@ export function SellScreen({
   items,
   locale,
   customers,
+  staff = false,
 }: {
   slug: string;
   shopName: string;
@@ -108,6 +109,8 @@ export function SellScreen({
   upiQrData: string;
   items: SellItem[];
   locale: Locale;
+  /** A counter helper: cash and UPI only, no udhaar. */
+  staff?: boolean;
   /** Regulars already in the khata, so udhaar is a tap not a typing job. */
   customers: { id: string; name: string; phone: string; area: string }[];
 }) {
@@ -317,7 +320,9 @@ export function SellScreen({
     if (!item || item.stockQty === null) return wanted;
     const have = Math.max(item.stockQty, 0);
     if (wanted <= have) return wanted;
-    setShort(item);
+    // Adding stock or promising a date is the owner's; a helper is just told.
+    if (staff) push(`${itemName(item, locale)} — ${t.shortTitle}`, 'error');
+    else setShort(item);
     return have;
   }
 
@@ -561,6 +566,7 @@ export function SellScreen({
         // the button takes them there with the add sheet already open.
         <div className="rounded-2xl border border-dashed border-slate-300 bg-card p-5 text-center">
           <p className="text-sm text-slate-500">{t.sellMissingItem}</p>
+          {!staff && (
           <Link
             href={`/owner/${slug}/inventory?add=1`}
             className="mt-3 inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 text-base font-semibold text-white shadow-sm transition hover:bg-brand-700 active:scale-[0.99]"
@@ -568,6 +574,7 @@ export function SellScreen({
             <PlusIcon className="h-5 w-5" />
             {t.addItem}
           </Link>
+          )}
         </div>
       ) : (
         <>
@@ -727,7 +734,9 @@ export function SellScreen({
                   item={item}
                   quantity={cart[item.id] ?? 0}
                   onChange={(next) => setQuantity(item.id, next)}
-                  onBeyondStock={() => setShort(item)}
+                  onBeyondStock={() =>
+                    staff ? push(`${itemName(item, locale)} — ${t.shortTitle}`, 'error') : setShort(item)
+                  }
                   locale={locale}
                   // The till shows what is left on every counted row, not just
                   // the ones running out. This is the screen the shop sells
@@ -799,7 +808,7 @@ export function SellScreen({
               </div>
             ) : null}
 
-            <div className="mt-4 grid grid-cols-3 gap-2">
+            <div className={clsx('mt-4 grid gap-2', staff ? 'grid-cols-2' : 'grid-cols-3')}>
               <button
                 type="button"
                 disabled={saving}
@@ -819,7 +828,9 @@ export function SellScreen({
               </button>
               {/* Goods leaving on credit is a payment mode here, because at the
                   counter that is exactly what it is — the third thing that can
-                  happen when the customer is ready to go. */}
+                  happen when the customer is ready to go. A counter helper
+                  does not give credit; that is the owner's call. */}
+              {!staff && (
               <button
                 type="button"
                 disabled={saving}
@@ -833,9 +844,10 @@ export function SellScreen({
               >
                 {t.sellKhata}
               </button>
+              )}
             </div>
 
-            {khata && (() => {
+            {khata && !staff && (() => {
               /**
                * Red only once the owner has given a whole number's worth of
                * digits, or once the server has actually complained about this

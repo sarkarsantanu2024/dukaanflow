@@ -1,7 +1,6 @@
-import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
-import { createOwnerToken, OWNER_COOKIE, OWNER_TTL_MS, sessionCookieOptions } from '@/lib/auth';
 import { verifyOwnerPin } from '@/lib/password';
+import { matchShopPin, startCounterSession } from '@/lib/staff';
 import { fail, invalid, ok, readJson, sameOrigin } from '@/lib/http';
 import { clientIp, rateLimit } from '@/lib/rate-limit';
 import { ownerPhoneLoginSchema } from '@/lib/validators';
@@ -42,17 +41,24 @@ export async function POST(request: Request) {
     return fail('Too many attempts. Please wait and try again.', 429);
   }
 
+  // A counter helper signs in here too, with the SHOP's number and their own
+  // PIN, so a shop with helpers but no owner PIN yet still counts.
   const shops = await prisma.shop.findMany({
-    where: { phone, ownerPinHash: { not: null }, ownerPinSetAt: { not: null } },
-    select: { slug: true, active: true, ownerPinHash: true, ownerPinSetAt: true },
+    where: {
+      phone,
+      OR: [{ ownerPinHash: { not: null }, ownerPinSetAt: { not: null } }, { staff: { some: {} } }],
+    },
+    select: { id: true, slug: true, active: true, ownerPinHash: true, ownerPinSetAt: true },
     orderBy: { createdAt: 'desc' },
     take: MAX_SHOPS_PER_NUMBER,
   });
 
-  let match: (typeof shops)[number] | null = null;
+  let found: { shop: (typeof shops)[number]; match: NonNullable<Awaited<ReturnType<typeof matchShopPin>>> } | null =
+    null;
   for (const shop of shops) {
-    if (await verifyOwnerPin(pin, shop.ownerPinHash)) {
-      match = shop;
+    const match = await matchShopPin(shop, pin);
+    if (match) {
+      found = { shop, match };
       break;
     }
   }
@@ -60,15 +66,10 @@ export async function POST(request: Request) {
   // "no such number" and "wrong PIN" take the same time to answer.
   if (shops.length === 0) await verifyOwnerPin(pin, null);
 
-  if (!match || !match.ownerPinSetAt) return fail('Wrong phone number or PIN', 401);
-  if (!match.active) return fail('This shop is currently paused. Please call us.', 403);
+  if (!found) return fail('Wrong phone number or PIN', 401);
+  if (!found.shop.active) return fail('This shop is currently paused. Please call us.', 403);
 
-  const store = await cookies();
-  store.set(
-    OWNER_COOKIE,
-    await createOwnerToken(match.slug, match.ownerPinSetAt.getTime()),
-    sessionCookieOptions(OWNER_TTL_MS / 1000),
-  );
+  await startCounterSession(found.shop.slug, found.match);
 
-  return ok({ slug: match.slug });
+  return ok({ slug: found.shop.slug, staff: found.match.role === 'staff' });
 }

@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function SellPage({ params }: PageProps) {
   const { slug } = await params;
-  const { shop, plan, settings, roadblock, locale } = await loadOwnerShop(slug);
+  const { shop, plan, settings, roadblock, locale, staff } = await loadOwnerShop(slug, { allowStaff: true });
 
   /**
    * NO TILL BEFORE TODAY'S CASH (2026-09-28). An owner who comes straight to
@@ -55,6 +55,7 @@ export default async function SellPage({ params }: PageProps) {
         plan={plan}
         settings={settings}
         ownerClosed={shop.ownerClosed}
+        staff={staff}
       >
         <StartDayRow slug={shop.slug} drawer={null} locale={locale} gate />
       </OwnerShell>
@@ -83,12 +84,15 @@ export default async function SellPage({ params }: PageProps) {
         stockNote: true,
       },
     }),
-    prisma.customer.findMany({
-      where: { shopId: shop.id },
-      orderBy: { updatedAt: 'desc' },
-      take: 12,
-      select: { id: true, name: true, phone: true, area: true },
-    }),
+    // A helper gives no credit, so the khata customers are not theirs to see.
+    staff
+      ? Promise.resolve([])
+      : prisma.customer.findMany({
+          where: { shopId: shop.id },
+          orderBy: { updatedAt: 'desc' },
+          take: 12,
+          select: { id: true, name: true, phone: true, area: true },
+        }),
   ]);
 
   return (
@@ -101,6 +105,7 @@ export default async function SellPage({ params }: PageProps) {
       plan={plan}
       settings={settings}
       ownerClosed={shop.ownerClosed}
+      staff={staff}
     >
       <SellScreen
         slug={shop.slug}
@@ -110,13 +115,14 @@ export default async function SellPage({ params }: PageProps) {
         items={items}
         locale={locale}
         customers={customers}
+        staff={Boolean(staff)}
       />
 
       {/* A kirana's list is the same today as yesterday — "today's menu" is
           noise on a shop where 99% of the items are fixed. It earns its place
           only where the offer genuinely changes: a home kitchen cooking one
           thing today, a bakery's fresh batch, a restaurant's special. */}
-      {DAILY_OFFER_SHOPS.includes(shop.type) && (
+      {!staff && DAILY_OFFER_SHOPS.includes(shop.type) && (
       <MenuBroadcast
         shopName={shop.name}
         shopUrl={`${baseUrl()}/shop/${shop.slug}`}

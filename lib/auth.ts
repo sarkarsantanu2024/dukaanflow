@@ -181,6 +181,74 @@ export async function readOwnerToken(
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Counter helpers                                                     */
+/* ------------------------------------------------------------------ */
+
+/**
+ * A helper's session lives in its OWN cookie, signed under its own subject, so
+ * no helper token can ever be read as an owner token or the other way round:
+ * the two payloads differ in their first word, and the HMAC covers it.
+ *
+ * Cookie: `<expiresAtMs>.<slug>.<staffId>.<pinVersion>.<base64url hmac>`
+ *
+ * `pinVersion` is the helper's `pinSetAt`, exactly as the owner's is
+ * `ownerPinSetAt`: a new PIN, or removing the helper, stops every session at
+ * once (checked on Node in `lib/guard.ts`).
+ */
+export const STAFF_COOKIE = 'df_staff';
+// Ninety days, not the owner's year: the phone at the counter is often a shared
+// one, and a helper who leaves is removed by the owner anyway.
+export const STAFF_TTL_MS = 1000 * 60 * 60 * 24 * 90;
+
+const STAFF_SUBJECT = 'staff';
+
+export type StaffSession = {
+  slug: string;
+  staffId: string;
+  pinVersion: number;
+};
+
+export async function createStaffToken(
+  slug: string,
+  staffId: string,
+  pinVersion: number,
+  now = Date.now(),
+): Promise<string> {
+  const expiresAt = now + STAFF_TTL_MS;
+  const signature = await sign(`${STAFF_SUBJECT}.${slug}.${staffId}.${pinVersion}.${expiresAt}`);
+  return `${expiresAt}.${slug}.${staffId}.${pinVersion}.${signature}`;
+}
+
+/** Signature and expiry only, like `readOwnerToken`. Edge-safe. */
+export async function readStaffToken(
+  token: string | undefined | null,
+): Promise<StaffSession | null> {
+  if (!token) return null;
+
+  const parts = token.split('.');
+  if (parts.length !== 5) return null;
+
+  const [expiresAtRaw, slug, staffId, pinVersionRaw, signature] = parts as [
+    string,
+    string,
+    string,
+    string,
+    string,
+  ];
+  const expiresAt = Number(expiresAtRaw);
+  const pinVersion = Number(pinVersionRaw);
+  if (!slug || !staffId || !Number.isFinite(expiresAt) || !Number.isFinite(pinVersion)) return null;
+  if (expiresAt < Date.now()) return null;
+
+  try {
+    const expected = await sign(`${STAFF_SUBJECT}.${slug}.${staffId}.${pinVersion}.${expiresAt}`);
+    return timingSafeEqual(signature, expected) ? { slug, staffId, pinVersion } : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Cookie attributes shared by the login and logout routes. */
 export function sessionCookieOptions(maxAgeSeconds: number) {
   return {

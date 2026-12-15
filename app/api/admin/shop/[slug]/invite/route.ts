@@ -2,7 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/guard';
 import { fail, ok, sameOrigin } from '@/lib/http';
 import { createInviteToken, inviteMessage } from '@/lib/invite';
-import { generateOwnerPin, hashOwnerPin } from '@/lib/password';
+import { freshOwnerPin } from '@/lib/staff';
 import { baseUrl } from '@/lib/qr';
 import { toWhatsAppNumber } from '@/lib/whatsapp';
 import type { Locale } from '@/lib/i18n';
@@ -33,7 +33,8 @@ export async function POST(request: Request, { params }: Context) {
   if (!shop) return fail('Shop not found', 404);
 
   const invite = createInviteToken();
-  const pin = generateOwnerPin();
+  // Never a PIN one of the shop's counter helpers already has.
+  const { pin, hash: pinHash } = await freshOwnerPin(shop.id);
 
   await prisma.shop.update({
     where: { id: shop.id },
@@ -42,7 +43,7 @@ export async function POST(request: Request, { params }: Context) {
       // No expiry — the link stays valid until a fresh one replaces it. See
       // `lib/invite.ts`.
       inviteTokenExpiresAt: null,
-      ownerPinHash: await hashOwnerPin(pin),
+      ownerPinHash: pinHash,
       ownerPinSetAt: new Date(),
     },
   });

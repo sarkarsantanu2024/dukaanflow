@@ -322,6 +322,7 @@ model Shop {
   subscriptions   PushSubscription[]
   paymentRequests PaymentRequest[]
   cashDays        CashDay[]
+  staff           StaffMember[]
 
   @@index([active])
   @@index([subscriptionStatus])
@@ -1016,4 +1017,26 @@ model RateLimit {
   resetAt DateTime
 
   @@index([resetAt])
+}
+
+/// A counter helper the owner has given their own PIN.
+///
+/// A helper signs in with the SHOP's phone number and their own PIN, and can
+/// only bill at the counter (cash or UPI) and work orders. They never see the
+/// khata, the takings, the item list's prices or any setting, and cannot give
+/// credit, cancel an order or change one. See `lib/staff.ts`.
+///
+/// Removing the row signs the helper out everywhere; a new PIN moves `pinSetAt`
+/// and every session issued against the old one stops working.
+model StaffMember {
+  id        String   @id @default(uuid()) @db.Uuid
+  shopId    String   @db.Uuid
+  shop      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  name      String
+  /// The six-digit PIN, hashed exactly like the owner's.
+  pinHash   String
+  pinSetAt  DateTime @default(now())
+  createdAt DateTime @default(now())
+
+  @@index([shopId])
 }

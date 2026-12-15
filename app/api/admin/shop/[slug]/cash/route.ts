@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma';
-import { requireShopWrite } from '@/lib/guard';
+import { counterRole } from '@/lib/guard';
 import { fail, invalid, ok, readJson, sameOrigin } from '@/lib/http';
 import { cashDaySchema } from '@/lib/validators';
 import { formatIsoDay } from '@/lib/time';
@@ -30,7 +30,8 @@ type Context = { params: Promise<{ slug: string }> };
 export async function POST(request: Request, { params }: Context) {
   if (!sameOrigin(request)) return fail('Bad request', 403);
   const { slug } = await params;
-  if (!(await requireShopWrite(slug))) return fail('Not authenticated', 401);
+  const who = await counterRole(slug);
+  if (!who) return fail('Not authenticated', 401);
 
   const shop = await prisma.shop.findUnique({ where: { slug }, select: { id: true } });
   if (!shop) return fail('Shop not found', 404);
@@ -50,12 +51,17 @@ export async function POST(request: Request, { params }: Context) {
    * cash was entered" means (see `lib/cash-day.ts`), so it is only ever
    * created by a request that carries the opening figure.
    */
-  if (openingPaise === undefined) {
-    const existing = await prisma.cashDay.findUnique({
-      where: { shopId_day: { shopId: shop.id, day } },
-      select: { id: true },
-    });
-    if (!existing) return openingCashRequired();
+  const existing = await prisma.cashDay.findUnique({
+    where: { shopId_day: { shopId: shop.id, day } },
+    select: { id: true },
+  });
+  if (openingPaise === undefined && !existing) return openingCashRequired();
+
+  // A helper may open the day (the counter cannot work until somebody does)
+  // and count the drawer at night, but not rewrite a float already entered:
+  // that number is what the evening count is checked against.
+  if (who.role === 'staff' && openingPaise !== undefined && existing) {
+    return fail('Only the owner can change the opening cash', 403);
   }
 
   /**

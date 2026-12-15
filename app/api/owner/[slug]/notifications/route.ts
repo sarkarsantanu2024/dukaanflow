@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma';
-import { requireShopWrite } from '@/lib/guard';
+import { counterRole } from '@/lib/guard';
 import { fail, ok } from '@/lib/http';
 import { WAITING_STATUSES } from '@/lib/order-status';
 
@@ -19,7 +19,8 @@ type Context = { params: Promise<{ slug: string }> };
  */
 export async function GET(_request: Request, { params }: Context) {
   const { slug } = await params;
-  if (!(await requireShopWrite(slug))) return fail('Not authenticated', 401);
+  // The helper at the counter hears about new orders too.
+  if (!(await counterRole(slug))) return fail('Not authenticated', 401);
 
   const shop = await prisma.shop.findUnique({ where: { slug }, select: { id: true } });
   if (!shop) return fail('Shop not found', 404);

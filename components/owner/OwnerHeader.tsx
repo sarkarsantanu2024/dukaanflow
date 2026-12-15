@@ -39,7 +39,10 @@ export function OwnerHeader({
   ownerImageData,
   atHome,
   onOpenMenu,
+  hideShutter = false,
 }: {
+  /** A counter helper does not open or close the shop. */
+  hideShutter?: boolean;
   slug: string;
   locale: Locale;
   /** The shop this owner is signed into, shown on every screen. */
@@ -91,7 +94,7 @@ export function OwnerHeader({
             {shopName}
           </span>
 
-          <ShutterSwitch slug={slug} locale={locale} ownerClosed={ownerClosed} />
+          {!hideShutter && <ShutterSwitch slug={slug} locale={locale} ownerClosed={ownerClosed} />}
 
           <OwnerBell slug={slug} locale={locale} />
 

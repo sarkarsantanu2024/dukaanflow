@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { prisma } from './prisma';
-import { requireAdmin } from './guard';
+import { currentStaff, requireAdmin, type CurrentStaff } from './guard';
 import { OWNER_COOKIE, readOwnerToken } from './auth';
 import { entitlementFrom, type ShopEntitlement } from './billing';
 import { PLAN_SPECS, planFor } from './plans';
@@ -38,7 +38,7 @@ import { seatsCustomers } from './tables';
  * verified against the row in memory — exactly the comparison `currentOwnerSlug`
  * was making, on data we were fetching anyway.
  */
-export async function loadOwnerShop(slug: string) {
+export async function loadOwnerShop(slug: string, options: { allowStaff?: boolean } = {}) {
   const store = await cookies();
   const [session, admin] = await Promise.all([
     readOwnerToken(store.get(OWNER_COOKIE)?.value),
@@ -115,7 +115,18 @@ export async function loadOwnerShop(slug: string) {
     shop.ownerPinSetAt !== null &&
     shop.ownerPinSetAt.getTime() === session.pinVersion;
 
-  if (!ownsThisShop && !admin) redirect(`/owner/${slug}/login`);
+  /**
+   * A counter helper, on the two screens that take them (Sell and Orders).
+   * Every other screen leaves `allowStaff` off and a helper is sent to the
+   * sign-in — middleware already turns them back to the counter before that.
+   */
+  const staff: CurrentStaff | null =
+    !ownsThisShop && !admin && options.allowStaff ? await currentStaff(slug) : null;
+
+  // `stale`: the cookie's signature is fine but its PIN has changed since (or
+  // the helper was removed). Middleware would bounce a signed cookie straight
+  // back here from the sign-in page, for ever; the flag makes it show the form.
+  if (!ownsThisShop && !admin && !staff) redirect(`/owner/${slug}/login?stale=1`);
 
   const billing: ShopEntitlement = entitlementFrom(shop, itemCount);
 
@@ -170,6 +181,8 @@ export async function loadOwnerShop(slug: string) {
     settings,
     /** A super admin viewing an owner screen — see `InventoryScreen.isAdmin`. */
     isAdmin: Boolean(admin),
+    /** The counter helper signed in, or null for the owner or the admin. */
+    staff: staff ? { name: staff.name } : null,
     roadblock: roadblockFor(shop, billing),
     locale: (shop.locale as Locale) ?? 'en',
   };

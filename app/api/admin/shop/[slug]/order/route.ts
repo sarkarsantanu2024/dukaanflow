@@ -1,7 +1,7 @@
 import { after } from 'next/server';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
-import { requireShopWrite } from '@/lib/guard';
+import { counterRole, requireShopWrite } from '@/lib/guard';
 import { fail, invalid, ok, readJson, sameOrigin } from '@/lib/http';
 import { orderDeleteSchema, orderReviseSchema, orderStatusSchema } from '@/lib/validators';
 import { upsertCustomer } from '@/lib/khata';
@@ -47,7 +47,8 @@ type SnapshotLine = {
 export async function PATCH(request: Request, { params }: Context) {
   if (!sameOrigin(request)) return fail('Bad request', 403);
   const { slug } = await params;
-  if (!(await requireShopWrite(slug))) return fail('Not authenticated', 401);
+  const who = await counterRole(slug);
+  if (!who) return fail('Not authenticated', 401);
 
   const shop = await prisma.shop.findUnique({
     where: { slug },
@@ -59,6 +60,13 @@ export async function PATCH(request: Request, { params }: Context) {
   if (!parsed.success) return invalid(parsed.error);
 
   const { id, status, paymentReceived, paymentMode } = parsed.data;
+
+  // A helper moves orders along and takes the money for them. Turning an order
+  // away, or letting it go on credit, stays with the owner.
+  if (who.role === 'staff') {
+    if (status === 'CANCELLED') return fail('Only the owner can cancel an order', 403);
+    if (status === 'COMPLETED' && !paymentReceived) return fail('Only the owner can give udhaar', 403);
+  }
 
   // Read it back scoped by shopId, so one shop can never touch another's orders.
   const order = await prisma.order.findFirst({

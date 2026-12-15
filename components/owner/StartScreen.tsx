@@ -127,10 +127,12 @@ export function StartScreen({
       });
       const payload = (await response.json().catch(() => ({}))) as {
         slug?: string;
+        /** A counter helper signed in: straight to the counter. */
+        staff?: boolean;
         errors?: Record<string, string>;
       };
       if (response.ok && payload.slug) {
-        router.replace(`/owner/${payload.slug}`);
+        router.replace(payload.staff ? `/owner/${payload.slug}/sell` : `/owner/${payload.slug}`);
         router.refresh();
         return true;
       }
