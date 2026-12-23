@@ -4,6 +4,7 @@ import { NavMemory } from '@/components/ui/BackButton';
 import './globals.css';
 import { BRAND_GREEN, BRAND_NAME } from '@/lib/brand';
 import { baseUrl } from '@/lib/qr';
+import { PLAY_APP_SCRIPT } from '@/lib/play-app';
 
 export const metadata: Metadata = {
   // Absolute links for every page's share image (`opengraph-image`). Without
@@ -29,7 +30,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    // suppressHydrationWarning: PLAY_APP_SCRIPT may add `data-play-app` to
+    // <html> before React hydrates, which is intended.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Marks the Google Play app before first paint: lib/play-app.ts. */}
+        <script dangerouslySetInnerHTML={{ __html: PLAY_APP_SCRIPT }} />
+      </head>
       <body>
         {/* Remembers in-app moves, so a back button knows where "back" is. */}
         <NavMemory />

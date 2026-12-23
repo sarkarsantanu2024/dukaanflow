@@ -16,6 +16,7 @@
 
 import { ownerDict } from '@/lib/owner-i18n';
 import { UpgradeModal } from './UpgradeModal';
+import { usePlayApp } from '@/lib/use-play-app';
 import type { Plan } from '@/lib/plans';
 import type { Locale } from '@/lib/i18n';
 
@@ -55,38 +56,45 @@ export function PlanBanner({
   plan: PlanState;
 }) {
   const t = ownerDict(locale);
+  // Inside the Google Play app no way to pay is offered (lib/play-app.ts):
+  // the banner keeps the fact and loses the button.
+  const playApp = usePlayApp();
   const remaining = plan.itemLimit - plan.itemCount;
   // Only a plan that HAS a limit can be near it. The standard plan has none;
   // only a custom deal ("₹99 for four items") does.
   const nearLimit = !plan.unlimited && remaining <= Math.max(3, Math.round(plan.itemLimit * 0.1));
 
-  const pay = (
-    <UpgradeModal
-      slug={slug}
-      locale={locale}
-      itemCount={plan.itemCount}
-      suggested={plan.suggested}
-      helpUrl={plan.helpUrl}
-      label={t.payNow}
-      size="sm"
-    />
+  const pay = playApp ? null : (
+    <span data-pay-ui className="contents">
+      <UpgradeModal
+        slug={slug}
+        locale={locale}
+        itemCount={plan.itemCount}
+        suggested={plan.suggested}
+        helpUrl={plan.helpUrl}
+        label={t.payNow}
+        size="sm"
+      />
+    </span>
   );
 
   if (!plan.canEdit) {
     return (
       <div className="rounded-2xl border border-red-300 bg-red-50 p-4">
-        <p className="text-sm font-medium text-red-800">{t.planExpired}</p>
-        <div className="mt-3">
-          <UpgradeModal
-            slug={slug}
-            locale={locale}
-            itemCount={plan.itemCount}
-            suggested={plan.suggested}
-            helpUrl={plan.helpUrl}
-            label={t.payNow}
-            size="md"
-          />
-        </div>
+        <p className="text-sm font-medium text-red-800">{playApp ? t.appPlanEnded : t.planExpired}</p>
+        {!playApp && (
+          <div data-pay-ui className="mt-3">
+            <UpgradeModal
+              slug={slug}
+              locale={locale}
+              itemCount={plan.itemCount}
+              suggested={plan.suggested}
+              helpUrl={plan.helpUrl}
+              label={t.payNow}
+              size="md"
+            />
+          </div>
+        )}
       </div>
     );
   }
@@ -95,7 +103,8 @@ export function PlanBanner({
     return (
       <Strip>
         <span className="min-w-0 flex-1 truncate">
-          <strong className="tabular-nums">{plan.trialDaysLeft}</strong> {t.trialDaysLeft}
+          <strong className="tabular-nums">{plan.trialDaysLeft}</strong>{' '}
+          {playApp ? t.appTrialDaysLeft : t.trialDaysLeft}
         </span>
         {pay}
       </Strip>

@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Inside the Google Play app no way to pay is shown (lib/play-app.ts). This
+   hides it before React hydrates; the components then leave it out. */
+html[data-play-app] [data-pay-ui] {
+  display: none !important;
+}
+
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;

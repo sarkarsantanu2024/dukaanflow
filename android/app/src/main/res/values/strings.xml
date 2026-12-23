@@ -2,8 +2,10 @@
 <resources>
     <string name="appName">Halkhata</string>
     <!-- Where the app opens: signup for a new owner, straight into the shop
-         for one already signed in on this phone (the page redirects). -->
-    <string name="launchUrl">https://halkhata.nexvoratechnologies.co.in/start</string>
+         for one already signed in on this phone (the page redirects).
+         ?src=play tells the site it is inside the Play app, where no way to
+         pay may be shown (Google Play Payments policy; lib/play-app.ts). -->
+    <string name="launchUrl">https://halkhata.nexvoratechnologies.co.in/start?src=play</string>
     <string name="providerAuthority">in.co.nexvoratechnologies.halkhata.fileprovider</string>
     <string name="assetStatements" translatable="false">
         [{ \"relation\": [\"delegate_permission/common.handle_all_urls\"],

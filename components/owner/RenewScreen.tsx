@@ -13,6 +13,7 @@
 
 import { ownerDict } from '@/lib/owner-i18n';
 import { UpgradeFlow } from './UpgradeFlow';
+import { usePlayApp } from '@/lib/use-play-app';
 import type { PlanState } from './PlanBanner';
 import type { Locale } from '@/lib/i18n';
 
@@ -29,6 +30,9 @@ export function RenewScreen({
   expiresOn: string | null;
 }) {
   const t = ownerDict(locale);
+  // Inside the Google Play app this is a status page only: no prices, no way
+  // to pay, no hint about when to pay (lib/play-app.ts).
+  const playApp = usePlayApp();
 
   return (
     <div className="space-y-4">
@@ -55,7 +59,7 @@ export function RenewScreen({
               {t.renewTrialUntil} <strong>{expiresOn}</strong>
             </>
           ) : !plan.canEdit ? (
-            <span className="font-semibold text-red-700">{t.planExpired}</span>
+            <span className="font-semibold text-red-700">{playApp ? t.appPlanEnded : t.planExpired}</span>
           ) : expiresOn ? (
             <>
               {t.renewPaidUntil} <strong>{expiresOn}</strong>
@@ -72,20 +76,27 @@ export function RenewScreen({
             still inside its trial that "the days you have left are added on
             top" is a promise the billing will break on the day they pay, and
             the day somebody pays is the worst possible day to be caught out. */}
-        <p className="mt-3 rounded-xl bg-brand-50 px-3 py-2 text-sm leading-relaxed text-brand-900">
-          {plan.trialDaysLeft !== null ? t.renewTrialPayHint : t.renewEarlyHint}
-        </p>
+        {!playApp && (
+          <p
+            data-pay-ui
+            className="mt-3 rounded-xl bg-brand-50 px-3 py-2 text-sm leading-relaxed text-brand-900"
+          >
+            {plan.trialDaysLeft !== null ? t.renewTrialPayHint : t.renewEarlyHint}
+          </p>
+        )}
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-card p-4">
-        <UpgradeFlow
-          slug={slug}
-          locale={locale}
-          itemCount={plan.itemCount}
-          suggested={plan.suggested}
-          helpUrl={plan.helpUrl}
-        />
-      </section>
+      {!playApp && (
+        <section data-pay-ui className="rounded-2xl border border-slate-200 bg-card p-4">
+          <UpgradeFlow
+            slug={slug}
+            locale={locale}
+            itemCount={plan.itemCount}
+            suggested={plan.suggested}
+            helpUrl={plan.helpUrl}
+          />
+        </section>
+      )}
     </div>
   );
 }

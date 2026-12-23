@@ -27,7 +27,9 @@
  * one way to pay and it cannot disagree with itself.
  */
 
+import { useState } from 'react';
 import { ownerDict } from '@/lib/owner-i18n';
+import { usePlayApp } from '@/lib/use-play-app';
 import { UpgradeFlow } from './UpgradeFlow';
 import type { Plan } from '@/lib/plans';
 import type { Locale } from '@/lib/i18n';
@@ -54,6 +56,14 @@ export function SubscriptionRoadblock({
 }) {
   const t = ownerDict(locale);
   const paused = state.reason === 'paused';
+  // INSIDE THE GOOGLE PLAY APP no way to pay may be shown (lib/play-app.ts),
+  // and a wall with no way through and no way out would leave the owner
+  // stuck. There it says where the shop stands and can be closed; editing
+  // stays blocked by the server either way (`canEdit`), so nothing is given
+  // away by letting them past.
+  const playApp = usePlayApp();
+  const [closed, setClosed] = useState(false);
+  if (playApp && closed) return null;
 
   return (
     <div
@@ -69,19 +79,37 @@ export function SubscriptionRoadblock({
               {paused ? t.blockPausedTitle : t.blockTitle}
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-white/85">
-              {paused ? t.blockPaused : t.blockTrialOver}
+              {playApp
+                ? paused
+                  ? t.appBlockPaused
+                  : t.appBlockTrialOver
+                : paused
+                  ? t.blockPaused
+                  : t.blockTrialOver}
             </p>
           </div>
 
-          <div className="px-5 py-4">
-            <UpgradeFlow
-              slug={slug}
-              locale={locale}
-              itemCount={state.itemCount}
-              suggested={state.suggested}
-              helpUrl={state.helpUrl}
-            />
-          </div>
+          {playApp ? (
+            <div className="px-5 py-4">
+              <button
+                type="button"
+                onClick={() => setClosed(true)}
+                className="w-full rounded-xl bg-brand-600 px-4 py-3 font-semibold text-white"
+              >
+                {t.close}
+              </button>
+            </div>
+          ) : (
+            <div data-pay-ui className="px-5 py-4">
+              <UpgradeFlow
+                slug={slug}
+                locale={locale}
+                itemCount={state.itemCount}
+                suggested={state.suggested}
+                helpUrl={state.helpUrl}
+              />
+            </div>
+          )}
         </div>
       </div>
     </div>

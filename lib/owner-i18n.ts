@@ -323,6 +323,15 @@ type OwnerDictionary = {
   planUpgrade: string;
   planExpired: string;
   renewOnWhatsApp: string;
+  /**
+   * The same facts, said inside the Google Play app, where no way to pay may
+   * be shown or asked for (lib/play-app.ts). They state where the plan
+   * stands and never say "pay" or "renew".
+   */
+  appTrialDaysLeft: string;
+  appPlanEnded: string;
+  appBlockTrialOver: string;
+  appBlockPaused: string;
 
   /** The roadblock an owner meets once the trial or a paid period has ended. */
   blockTitle: string;
@@ -1087,6 +1096,12 @@ export const OWNER_DICTIONARIES: Record<Locale, OwnerDictionary> = {
     planUpgrade: 'Upgrade',
     planExpired: 'Your subscription has ended. Your shop and QR still work — renew to change items.',
     renewOnWhatsApp: 'Renew on WhatsApp',
+    appTrialDaysLeft: 'days left in your free trial',
+    appPlanEnded: 'Your plan has ended. Your shop page and QR still work; items cannot be changed for now.',
+    appBlockTrialOver:
+      'Your shop page and QR are still working and customers can still order. Adding or changing items is paused for now.',
+    appBlockPaused:
+      'Your shop page is not taking orders at the moment. Your items, customers and khata are all still here.',
 
     blockTitle: 'Your free trial has ended',
     blockTrialOver:
@@ -1720,6 +1735,12 @@ export const OWNER_DICTIONARIES: Record<Locale, OwnerDictionary> = {
     planUpgrade: 'বাড়ান',
     planExpired: 'আপনার মেয়াদ শেষ। দোকান আর QR চলছে — জিনিস বদলাতে টাকা দিন।',
     renewOnWhatsApp: 'হোয়াটসঅ্যাপে রিনিউ',
+    appTrialDaysLeft: 'দিন বাকি বিনামূল্যে ট্রায়ালের',
+    appPlanEnded: 'আপনার প্ল্যানের মেয়াদ শেষ। দোকানের পাতা আর QR চলছে; এখন জিনিস বদলানো যাবে না।',
+    appBlockTrialOver:
+      'আপনার দোকানের পাতা আর QR এখনো চলছে, খদ্দের অর্ডার দিতে পারছেন। জিনিস যোগ বা বদল এখন বন্ধ আছে।',
+    appBlockPaused:
+      'দোকানের পাতা এখন অর্ডার নিচ্ছে না। আপনার জিনিস, খদ্দের আর খাতা সব রয়ে গেছে।',
 
     blockTitle: 'আপনার ফ্রি ট্রায়াল শেষ',
     blockTrialOver:
@@ -2349,6 +2370,12 @@ export const OWNER_DICTIONARIES: Record<Locale, OwnerDictionary> = {
     planUpgrade: 'बढ़ाएँ',
     planExpired: 'आपकी मियाद खत्म। दुकान और QR चालू हैं — सामान बदलने के लिए पैसे भरें।',
     renewOnWhatsApp: 'व्हाट्सएप पर रिन्यू',
+    appTrialDaysLeft: 'दिन बाकी हैं मुफ़्त ट्रायल के',
+    appPlanEnded: 'आपके प्लान की मियाद खत्म। दुकान का पेज और QR चालू हैं; अभी सामान नहीं बदल सकते।',
+    appBlockTrialOver:
+      'आपकी दुकान का पेज और QR अभी भी चालू हैं, ग्राहक ऑर्डर दे सकते हैं। सामान जोड़ना या बदलना अभी रुका हुआ है।',
+    appBlockPaused:
+      'दुकान का पेज अभी ऑर्डर नहीं ले रहा। आपका सामान, ग्राहक और खाता सब मौजूद है।',
 
     blockTitle: 'आपका फ्री ट्रायल खत्म हो गया',
     blockTrialOver:
