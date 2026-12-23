@@ -103,10 +103,18 @@ export function installPlatform(): 'inApp' | 'ios' | 'android' {
   return 'android';
 }
 
+/**
+ * Already an app? Installed from the browser, or the Play Store app itself.
+ * The Play app is marked on <html> by `PLAY_APP_SCRIPT` (lib/play-app.ts).
+ * Chrome usually reports a Trusted Web Activity as standalone too, but not
+ * always (and never in its WebView fallback); "Put Halkhata on your home
+ * screen" inside the very app they installed from Play reads as broken.
+ */
 export function isStandalone(): boolean {
   return (
     typeof window !== 'undefined' &&
-    (window.matchMedia('(display-mode: standalone)').matches ||
+    (document.documentElement.hasAttribute('data-play-app') ||
+      window.matchMedia('(display-mode: standalone)').matches ||
       (window.navigator as { standalone?: boolean }).standalone === true)
   );
 }
