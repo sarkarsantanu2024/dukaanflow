@@ -13,7 +13,7 @@ changes: the name, icon, colours, start address or version.
 |---|---|
 | Package name | `in.co.nexvoratechnologies.halkhata` |
 | Opens | `https://halkhata.nexvoratechnologies.co.in/start` |
-| Upload key | `G:/1.AI-project/halkhata-android-signing/` (keystore + passwords), **never in git** |
+| Upload key | `G:/1.AI-project/APP-Signing-Details/halkhata-android-signing/` (keystore + passwords), **never in git** |
 | Upload key SHA-256 | `7F:75:44:80:BA:0B:44:E1:DE:4E:84:22:6C:08:89:85:EF:82:DA:04:E6:54:A9:C0:56:BE:18:5A:B4:0A:E0:7B` |
 
 ## Build
@@ -46,6 +46,6 @@ the website. Check at
 
 ## Back up the upload key
 
-Copy `G:/1.AI-project/halkhata-android-signing/` somewhere safe (a USB stick,
+Copy `G:/1.AI-project/APP-Signing-Details/halkhata-android-signing/` somewhere safe (a USB stick,
 a password manager). If it is lost, Play can reset the upload key, but that
 takes a support request and some days.

@@ -12,7 +12,7 @@
  * match Chrome still opens the app, but with an address bar across the top.
  *
  * SIGNING: the upload key lives OUTSIDE the repository, in
- * G:/1.AI-project/halkhata-android-signing/ (keystore + keystore.properties).
+ * G:/1.AI-project/APP-Signing-Details/halkhata-android-signing/ (keystore + keystore.properties).
  * Never commit it. Point HALKHATA_KEYSTORE_PROPERTIES elsewhere to use
  * another copy.
  */
@@ -21,7 +21,7 @@ plugins {
 }
 
 def keystorePropsFile = file(System.getenv('HALKHATA_KEYSTORE_PROPERTIES')
-        ?: 'G:/1.AI-project/halkhata-android-signing/keystore.properties')
+        ?: 'G:/1.AI-project/APP-Signing-Details/halkhata-android-signing/keystore.properties')
 def keystoreProps = new Properties()
 if (keystorePropsFile.exists()) {
     keystorePropsFile.withInputStream { keystoreProps.load(it) }
